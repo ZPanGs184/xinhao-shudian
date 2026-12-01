@@ -550,45 +550,49 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <section id="d1">
 <h2>数电 · 触发器</h2>
 <div class="card">
-<h4>JK 触发器</h4>
-<div class="dcell">
-<div>
+
+<h4>JK 触发器（带异步复位 $\overline{R_D}$、异步置位 $\overline{S_D}$）</h4>
 <div class="ttwrap"><table>
-<tr><th>J</th><th>K</th><th>Q<sup>n+1</sup></th><th>说明</th></tr>
-<tr><td>0</td><td>0</td><td>Q<sup>n</sup></td><td>保持</td></tr>
-<tr><td>0</td><td>1</td><td>0</td><td>置 0</td></tr>
-<tr><td>1</td><td>0</td><td>1</td><td>置 1</td></tr>
-<tr><td>1</td><td>1</td><td>Q̅<sup>n</sup></td><td>翻转</td></tr>
+<tr><th>$\overline{R_D}$</th><th>$\overline{S_D}$</th><th>J</th><th>K</th><th>CP</th><th>$Q^{n+1}$</th></tr>
+<tr><td>0</td><td>1</td><td>×</td><td>×</td><td>×</td><td>0（异步清零）</td></tr>
+<tr><td>1</td><td>0</td><td>×</td><td>×</td><td>×</td><td>1（异步置 1）</td></tr>
+<tr><td>0</td><td>0</td><td>×</td><td>×</td><td>×</td><td>×（不允许）</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>0</td><td>↑</td><td>$Q^n$（保持）</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td><td>↑</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>↑</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>↑</td><td>$\overline{Q^n}$（翻转）</td></tr>
 </table></div>
-<div class="formula">$Q^{n+1}=J\,\overline{Q^n}+\overline{K}\,Q^n$</div>
-</div>
-<div>
+<div class="formula">$Q^{n+1}=J\,\overline{Q^n}+\overline{K}\,Q^n$（$\overline{R_D}=\overline{S_D}=1$ 时）</div>
+
+<h4>D 触发器（带异步复位 $\overline{R_D}$、异步置位 $\overline{S_D}$）</h4>
 <div class="ttwrap"><table>
-<tr><th>D</th><th>Q<sup>n+1</sup></th></tr>
-<tr><td>0</td><td>0</td></tr>
-<tr><td>1</td><td>1</td></tr>
+<tr><th>$\overline{R_D}$</th><th>$\overline{S_D}$</th><th>D</th><th>CP</th><th>$Q^{n+1}$</th></tr>
+<tr><td>0</td><td>1</td><td>×</td><td>×</td><td>0（异步清零）</td></tr>
+<tr><td>1</td><td>0</td><td>×</td><td>×</td><td>1（异步置 1）</td></tr>
+<tr><td>0</td><td>0</td><td>×</td><td>×</td><td>×（不允许）</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>↑</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>↑</td><td>1</td></tr>
 </table></div>
-<div class="formula">$Q^{n+1}=D$</div>
-</div>
-<div>
+<div class="formula">$Q^{n+1}=D$（$\overline{R_D}=\overline{S_D}=1$ 时）</div>
+
+<h4>T 触发器</h4>
 <div class="ttwrap"><table>
-<tr><th>T</th><th>Q<sup>n+1</sup></th></tr>
-<tr><td>0</td><td>Q<sup>n</sup></td></tr>
-<tr><td>1</td><td>Q̅<sup>n</sup></td></tr>
+<tr><th>T</th><th>$Q^{n+1}$</th></tr>
+<tr><td>0</td><td>$Q^n$</td></tr>
+<tr><td>1</td><td>$\overline{Q^n}$</td></tr>
 </table></div>
-<div class="formula">$Q^{n+1}=T\oplus Q^n$</div>
-</div>
-<div>
+<div class="formula">$Q^{n+1}=T\oplus Q^n=T\,\overline{Q^n}+\overline{T}\,Q^n$</div>
+
+<h4>RS 触发器（S、R 高有效）</h4>
 <div class="ttwrap"><table>
-<tr><th>S</th><th>R</th><th>Q<sup>n+1</sup></th><th>说明</th></tr>
-<tr><td>0</td><td>0</td><td>Q<sup>n</sup></td><td>保持</td></tr>
+<tr><th>S</th><th>R</th><th>$Q^{n+1}$</th><th>说明</th></tr>
+<tr><td>0</td><td>0</td><td>$Q^n$</td><td>保持</td></tr>
 <tr><td>0</td><td>1</td><td>0</td><td>置 0</td></tr>
 <tr><td>1</td><td>0</td><td>1</td><td>置 1</td></tr>
 <tr><td>1</td><td>1</td><td>×</td><td>不允许</td></tr>
 </table></div>
 <div class="formula">$Q^{n+1}=S+\overline{R}\,Q^n$，约束 $SR=0$</div>
-</div>
-</div>
+
 </div>
 </section>
 
@@ -597,7 +601,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <div class="card">
 <h4>74161 四位二进制同步计数器</h4>
 <div class="ttwrap"><table>
-<tr><th>CR</th><th>LD</th><th>EP</th><th>ET</th><th>CP</th><th>功能</th></tr>
+<tr><th>$\overline{CR}$</th><th>$\overline{LD}$</th><th>EP</th><th>ET</th><th>CP</th><th>功能</th></tr>
 <tr><td>0</td><td>×</td><td>×</td><td>×</td><td>×</td><td>异步清零</td></tr>
 <tr><td>1</td><td>0</td><td>×</td><td>×</td><td>↑</td><td>同步置数</td></tr>
 <tr><td>1</td><td>1</td><td>0</td><td>×</td><td>×</td><td>保持</td></tr>
@@ -607,7 +611,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <div class="note">模 16；CR、LD 低有效；计数需 EP=ET=1；CO=Q0Q1Q2Q3·ET。</div>
 <h4>74160 十进制同步计数器（BCD）</h4>
 <div class="ttwrap"><table>
-<tr><th>CR</th><th>LD</th><th>EP</th><th>ET</th><th>CP</th><th>功能</th></tr>
+<tr><th>$\overline{CR}$</th><th>$\overline{LD}$</th><th>EP</th><th>ET</th><th>CP</th><th>功能</th></tr>
 <tr><td>0</td><td>×</td><td>×</td><td>×</td><td>×</td><td>异步清零</td></tr>
 <tr><td>1</td><td>0</td><td>×</td><td>×</td><td>↑</td><td>同步置数</td></tr>
 <tr><td>1</td><td>1</td><td>0</td><td>×</td><td>×</td><td>保持</td></tr>
@@ -617,7 +621,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <div class="note">模 10（8421BCD）；CR、LD 低有效；计数需 EP=ET=1；CO=Q0Q3·ET。</div>
 <h4>74163 四位二进制同步计数器</h4>
 <div class="ttwrap"><table>
-<tr><th>CR</th><th>LD</th><th>EP</th><th>ET</th><th>CP</th><th>功能</th></tr>
+<tr><th>$\overline{CR}$</th><th>$\overline{LD}$</th><th>EP</th><th>ET</th><th>CP</th><th>功能</th></tr>
 <tr><td>0</td><td>×</td><td>×</td><td>×</td><td>↑</td><td>同步清零</td></tr>
 <tr><td>1</td><td>0</td><td>×</td><td>×</td><td>↑</td><td>同步置数</td></tr>
 <tr><td>1</td><td>1</td><td>0</td><td>×</td><td>×</td><td>保持</td></tr>
@@ -627,7 +631,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <div class="note">模 16；CR 同步清零、LD 低有效；与 74161 区别在 CR 需 CP 上升沿才清。</div>
 <h4>74192 十进制同步可逆计数器</h4>
 <div class="ttwrap"><table>
-<tr><th>CR</th><th>LD</th><th>CPU</th><th>CPD</th><th>功能</th></tr>
+<tr><th>CR</th><th>$\overline{LD}$</th><th>CPU</th><th>CPD</th><th>功能</th></tr>
 <tr><td>1</td><td>×</td><td>×</td><td>×</td><td>异步清零</td></tr>
 <tr><td>0</td><td>0</td><td>×</td><td>×</td><td>异步置数</td></tr>
 <tr><td>0</td><td>1</td><td>↑</td><td>1</td><td>加计数（0→9）</td></tr>
@@ -643,7 +647,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <div class="card">
 <h4>74194 四位双向移位寄存器</h4>
 <div class="ttwrap"><table>
-<tr><th>CR</th><th>S1</th><th>S0</th><th>CP</th><th>功能</th></tr>
+<tr><th>$\overline{CR}$</th><th>S1</th><th>S0</th><th>CP</th><th>功能</th></tr>
 <tr><td>0</td><td>×</td><td>×</td><td>×</td><td>异步清零</td></tr>
 <tr><td>1</td><td>0</td><td>0</td><td>↑</td><td>保持</td></tr>
 <tr><td>1</td><td>0</td><td>1</td><td>↑</td><td>右移（DSR→Q0）</td></tr>
@@ -689,9 +693,9 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <h2>数电 · 数据选择器</h2>
 <div class="card">
 <h4>74151 八选一</h4>
-<div class="formula">$Y=\displaystyle\sum_{i=0}^{7} m_i\,D_i$（EN=0）</div>
+<div class="formula">$Y=\displaystyle\sum_{i=0}^{7} m_i\,D_i$（$\overline{EN}=0$）</div>
 <h4>74153 双四选一</h4>
-<div class="formula">$Y=m_0D_0+m_1D_1+m_2D_2+m_3D_3$（EN=0）</div>
+<div class="formula">$Y=m_0D_0+m_1D_1+m_2D_2+m_3D_3$（$\overline{EN}=0$）</div>
 <div class="note">74153 内含两个独立 4 选 1，共享地址 A1A0，各自使能 EN。</div>
 </div>
 </section>
@@ -711,11 +715,11 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <h2>数电 · 译码器 / 编码器</h2>
 <div class="card">
 <h4>74138 三八译码器</h4>
-<div class="formula">$Y_i=\overline{m_i}$（输出低有效）；E3=1、E2=E1=0 时译码</div>
+<div class="formula">$Y_i=\overline{m_i}$（输出低有效）；$E_3=1$、$\overline{E_2}=\overline{E_1}=0$ 时译码</div>
 <h4>74139 双二四译码器</h4>
-<div class="formula">$Y_i=\overline{m_i}$（输出低有效）；E=0 使能</div>
+<div class="formula">$Y_i=\overline{m_i}$（输出低有效）；$\overline{E}=0$ 使能</div>
 <h4>74148 八三优先编码器</h4>
-<div class="formula">输入输出均低有效，I7 优先级最高；GS=0 表示有有效输入</div>
+<div class="formula">$\overline{EI}$、$\overline{I}$、$\overline{A}$、$\overline{GS}$ 均低有效，$\overline{I_7}$ 优先级最高</div>
 </div>
 </section>
 
