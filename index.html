@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信号、数点</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --fg:#1a1d24; --sub:#5b6472; --line:#e3e6eb;
+  --accent:#3b6ef6; --accent-soft:#e8effe; --ok:#18a058; --warn:#d97706; --bad:#d63b3b;
+}
+body.dark{
+  --bg:#14161c; --card:#1e2129; --fg:#e7eaf0; --sub:#9aa3b2; --line:#2c313c;
+  --accent:#6c93ff; --accent-soft:#24304d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:var(--bg);color:var(--fg);font-size:15px;line-height:1.65;transition:background .2s,color .2s}
+header{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);
+  padding:10px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
+header .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;
+  padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+nav{position:sticky;top:52px;z-index:29;background:var(--card);border-bottom:1px solid var(--line);
+  display:flex;gap:6px;padding:8px 12px;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+nav .tab{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;
+  cursor:pointer;color:var(--sub);background:transparent;user-select:none}
+nav .tab.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:16px 14px 80px}
+section{display:none}
+section.on{display:block}
+h2{font-size:20px;margin:6px 0 16px;padding-left:10px;border-left:4px solid var(--accent)}
+h3{font-size:16px;margin:22px 0 10px;color:var(--accent)}
+h4{font-size:14px;margin:16px 0 8px;color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.formula{overflow-x:auto;padding:4px 0}
+.formula.center{text-align:center}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:center;vertical-align:middle}
+th{background:var(--accent-soft);font-weight:600}
+td.l{text-align:left}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+  padding:10px 14px;margin:12px 0;font-size:14px}
+.note.warn{border-left-color:var(--warn);background:rgba(217,119,6,.10)}
+.tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:6px;
+  padding:1px 8px;font-size:12px;margin-right:6px}
+.katex{font-size:1.08em}
+.katex-display{margin:.5em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+/* 背诵模式 */
+#mem .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+#mem select{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;font-size:13px}
+.flashcard{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:180px;
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;margin:12px 0;
+  cursor:pointer;position:relative;transition:box-shadow .15s}
+.flashcard:hover{box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.flashcard .front,.flashcard .back{width:100%}
+.flashcard .hint{position:absolute;bottom:10px;right:14px;font-size:12px;color:var(--sub)}
+.flashcard .cat{position:absolute;top:10px;left:14px;font-size:12px;color:var(--sub)}
+.mem-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.stat{font-size:13px;color:var(--sub)}
+.mark{background:var(--ok);color:#fff;border:none}
+.missed{color:var(--bad);font-size:13px;font-weight:600}
+#subnav{top:96px}
+/* 数点模块 */
+.ttwrap{overflow-x:auto}
+.ttwrap table{min-width:220px}
+.dcell{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.dcell>div{flex:1;min-width:260px}
+@media (max-width:600px){
+  header h1{font-size:15px}
+  table{font-size:12.5px}
+  th,td{padding:6px 6px}
+  .katex{font-size:1.0em}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>信号、数点</h1>
+  <span class="sp"></span>
+  <button class="btn" id="themeBtn">🌙 深色</button>
+</header>
+<nav id="nav"></nav>
+<nav id="subnav" style="display:none"></nav>
+<main>
+
+<!-- ============ 1 冲激信号 ============ -->
+<section id="ch1">
+<h2>一、冲激信号</h2>
+
+<h3>1. 冲激函数 $\delta(t)$ 常用性质</h3>
+<div class="card">
+<div class="formula">(1) 乘积（取样）性质：$f(t)\,\delta(t-t_0)=f(t_0)\,\delta(t-t_0)$</div>
+<div class="formula">(2) 筛分性质：$\displaystyle\int_{-\infty}^{\infty} f(t)\,\delta(t-t_0)\,\mathrm{d}t=f(t_0)$</div>
+<div class="formula">(3) 与阶跃的关系：$\displaystyle\int_{-\infty}^{t}\delta(\tau)\,\mathrm{d}\tau=u(t)$，$\dfrac{\mathrm{d}u(t)}{\mathrm{d}t}=\delta(t)$</div>
+<div class="formula">(4) 偶函数：$\delta(t)=\delta(-t)$，$\delta(t)f(t)=\delta(t)f(-t)$</div>
+<div class="formula">(5) 尺度变换：$\delta(at)=\dfrac{1}{|a|}\delta(t)$，$\delta(at+b)=\dfrac{1}{|a|}\delta\!\left(t+\dfrac{b}{a}\right)$</div>
+<div class="formula">(6) 复合函数：若 $f(t)$ 有互异单零点 $t_i$（$f(t_i)=0,\ f'(t_i)\neq0$），则 $\delta[f(t)]=\displaystyle\sum_{i}\dfrac{\delta(t-t_i)}{|f'(t_i)|}$</div>
+</div>
+
+<h3>2. 冲激偶 $\delta'(t)$ 常用性质</h3>
+<div class="card">
+<div class="formula">(1) $f(t)\delta'(t)=f(0)\delta'(t)-f'(0)\delta(t)$<br>
+$f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
+<div class="formula">(2) $\displaystyle\int_{-\infty}^{\infty} f(t)\delta'(t)\,\mathrm{d}t=-f'(0)$，一般地 $\displaystyle\int f(t)\delta^{(n)}(t)\,\mathrm{d}t=(-1)^n f^{(n)}(0)$</div>
+<div class="formula">(3) 奇函数：$\delta'(t)=-\delta'(-t)$，且 $\displaystyle\int_{-\infty}^{\infty}\delta'(t)\,\mathrm{d}t=0$</div>
+<div class="formula">(4) $\delta^{(n)}(at)=\dfrac{1}{a^n\,|a|}\,\delta^{(n)}(t)$，$\delta'(at+b)=\dfrac{1}{a\,|a|}\delta'\!\left(t+\dfrac{b}{a}\right)$</div>
+</div>
+
+<h3>3. 单位冲激序列 $\delta[n]$ 性质</h3>
+<div class="card">
+<div class="formula">(1) $f[n]\,\delta[n-n_0]=f[n_0]\,\delta[n-n_0]$</div>
+<div class="formula">(2) $\displaystyle\sum_{n=-\infty}^{\infty} f[n]\,\delta[n-n_0]=f[n_0]$</div>
+<div class="formula">(3) $\delta[an]=\delta[n]$（$a\neq0$），$\delta[a(n-m)]=\delta[n-m]$（$a\neq0$）</div>
+<div class="formula">(4) 若 $f[k]=0$ 的解为 $k_1,k_2,\dots$，则 $\delta[f(n)]=\displaystyle\sum_{k:f(k)=0}\delta[n-k]$</div>
+<div class="formula">(5) $u[n]=\displaystyle\sum_{m=-\infty}^{n}\delta[m]$，或 $u[n]=\displaystyle\sum_{k=0}^{\infty}\delta[n-k]$</div>
+</div>
+
+<h3>4. 冲激信号在三个域的变换对</h3>
+<table>
+<tr><th>信号</th><th>傅里叶变换 FT</th><th>拉氏变换 LT</th><th>z 变换（离散）</th></tr>
+<tr><td>$\delta(t)$</td><td>$1$</td><td>$1$</td><td>—</td></tr>
+<tr><td>$\delta'(t)$</td><td>$\mathrm{j}\omega$</td><td>$s$</td><td>—</td></tr>
+<tr><td>$\delta^{(n)}(t)$</td><td>$(\mathrm{j}\omega)^n$</td><td>$s^n$</td><td>—</td></tr>
+<tr><td>$\delta[n]$</td><td>—</td><td>—</td><td>$1$（全平面）</td></tr>
+</table>
+</section>
+
+<!-- ============ 2 卷积 ============ -->
+<section id="ch2">
+<h2>二、卷积公式</h2>
+
+<h3>1. 卷积定义</h3>
+<div class="card">
+<div class="formula">连续：$f_1(t)*f_2(t)=\displaystyle\int_{-\infty}^{\infty} f_1(\tau)\,f_2(t-\tau)\,\mathrm{d}\tau$</div>
+<div class="formula">离散：$f_1[n]*f_2[n]=\displaystyle\sum_{m=-\infty}^{\infty} f_1[m]\,f_2[n-m]$</div>
+</div>
+
+<h3>2. 卷积的性质</h3>
+<div class="card">
+<div class="formula">(1) 交换律：$f_1*f_2=f_2*f_1$</div>
+<div class="formula">(2) 结合律：$(f_1*f_2)*f_3=f_1*(f_2*f_3)$</div>
+<div class="formula">(3) 分配律：$f_1*(f_2+f_3)=f_1*f_2+f_1*f_3$</div>
+<div class="formula">(4) 时移：若 $f(t)=f_1(t)*f_2(t)$，则 $f_1(t-t_0)*f_2(t-t_1)=f(t-t_0-t_1)$</div>
+<div class="formula">(5) 微积分：若 $f=f_1*f_2$，则 $f_1'*f_2=f_1*f_2'=f'$，$\displaystyle f_1^{(-1)}*f_2=f_1*f_2^{(-1)}=f^{(-1)}$<br>
+一般地 $f_1^{(k)}*f_2^{(r)}=f^{(k+r)}$（$k,r$ 可正可负，负号表积分）</div>
+<div class="formula">(6) 尺度变换：$f_1(at)*f_2(at)=\dfrac{1}{|a|}f(at)\quad(a\neq0)$</div>
+</div>
+
+<h3>3. 与奇异信号的卷积</h3>
+<div class="card">
+<div class="formula">$f(t)*\delta(t)=f(t)$；$f(t)*\delta(t-t_0)=f(t-t_0)$</div>
+<div class="formula">$f(t)*\delta'(t)=f'(t)$；$f(t)*\delta^{(k)}(t)=f^{(k)}(t)$</div>
+<div class="formula">$f(t)*u(t)=\displaystyle\int_{-\infty}^{t} f(\lambda)\,\mathrm{d}\lambda$；$f(t)*tu(t)=\displaystyle\int_{-\infty}^{t}\int_{-\infty}^{\lambda} f(\eta)\,\mathrm{d}\eta\,\mathrm{d}\lambda$</div>
+<div class="formula">离散：$f[n]*\delta[n]=f[n]$；$f[n]*\delta[n-n_0]=f[n-n_0]$</div>
+<div class="formula">离散：$f[n]*u[n]=\displaystyle\sum_{m=-\infty}^{n} f[m]$</div>
+</div>
+
+<h3>4. 常见卷积结果</h3>
+<div class="card">
+<div class="formula">$u(t)*u(t)=tu(t)$</div>
+<div class="formula">$e^{-at}u(t)*u(t)=\dfrac{1}{a}\left(1-e^{-at}\right)u(t)$</div>
+<div class="formula">$e^{-at}u(t)*e^{-at}u(t)=t\,e^{-at}u(t)$</div>
+<div class="formula">$e^{-a_1 t}u(t)*e^{-a_2 t}u(t)=\dfrac{e^{-a_1 t}-e^{-a_2 t}}{a_2-a_1}u(t)\quad(a_1\neq a_2)$</div>
+<div class="formula">$u[n]*u[n]=(n+1)u[n]$</div>
+<div class="formula">$a^n u[n]*a^n u[n]=(n+1)a^n u[n]$</div>
+<div class="formula">$a^n u[n]*u[n]=\dfrac{1-a^{n+1}}{1-a}u[n]\quad(a\neq1)$</div>
+<div class="formula">$a_1^n u[n]*a_2^n u[n]=\dfrac{a_1^{n+1}-a_2^{n+1}}{a_1-a_2}u[n]\quad(a_1\neq a_2)$</div>
+<div class="note">有限长序列的卷积可用「对位相乘求和法」直接求得。</div>
+</div>
+</section>
+
+<!-- ============ 3 各种响应关系 ============ -->
+<section id="ch3">
+<h2>三、各种响应关系</h2>
+
+<h3>1. 冲激响应与阶跃响应的关系</h3>
+<div class="card">
+<div class="formula">$h(t)=\dfrac{\mathrm{d}g(t)}{\mathrm{d}t}$，$g(t)=\displaystyle\int_{-\infty}^{t} h(\tau)\,\mathrm{d}\tau$</div>
+<div class="formula">$H(s)=s\,G(s)$，$G(s)=\dfrac{H(s)}{s}$</div>
+<div class="formula">离散：$h[n]=\nabla g[n]=g[n]-g[n-1]$</div>
+<div class="formula">离散：$g[n]=\displaystyle\sum_{m=-\infty}^{n} h[m]$</div>
+<div class="formula">离散：$H(z)=(1-z^{-1})\,G(z)$，$G(z)=\dfrac{H(z)}{1-z^{-1}}=\dfrac{z\,H(z)}{z-1}$</div>
+</div>
+
+<h3>2. 各类响应的含义与关系</h3>
+<div class="card">
+<table>
+<tr><th>分类方式</th><th>名称</th><th>含义</th></tr>
+<tr><td rowspan="2">按激励</td><td>零输入响应 $y_{zi}$</td><td>无输入、仅由初始状态引起的响应</td></tr>
+<tr><td>零状态响应 $y_{zs}$</td><td>初始状态为零、仅由激励引起的响应</td></tr>
+<tr><td rowspan="2">按随时间变化</td><td>自由（齐次）响应</td><td>由系统固有特性（特征根）决定，形式同齐次解</td></tr>
+<tr><td>强迫（特）响应</td><td>形式由激励决定，同特解</td></tr>
+<tr><td rowspan="2">按是否衰减</td><td>暂态响应</td><td>$t\to\infty$ 时趋于零的分量</td></tr>
+<tr><td>稳态响应</td><td>$t\to\infty$ 时仍存在的分量</td></tr>
+</table>
+<div class="formula">全响应 $y(t)=y_{zi}(t)+y_{zs}(t)=$ 自由响应 $+$ 强迫响应 $=$ 暂态响应 $+$ 稳态响应</div>
+</div>
+
+<h3>3. 卷积求零状态响应</h3>
+<div class="card">
+<div class="formula">连续：$y_{zs}(t)=f(t)*h(t)$</div>
+<div class="formula">离散：$y_{zs}[n]=f[n]*h[n]$</div>
+<div class="formula">因果系统：$y_{zs}(t)=\displaystyle\int_{0}^{t} f(\tau)h(t-\tau)\,\mathrm{d}\tau$</div>
+</div>
+</section>
+
+<!-- ============ 4 傅里叶级数 ============ -->
+<section id="ch4">
+<h2>四、傅里叶级数（周期信号）</h2>
+
+<h3>1. 三角形式</h3>
+<div class="card">
+<div class="formula">$f(t)=a_0+\displaystyle\sum_{n=1}^{\infty}\Big[a_n\cos(n\omega_1 t)+b_n\sin(n\omega_1 t)\Big]$，$\omega_1=\dfrac{2\pi}{T_1}$</div>
+<div class="formula">$a_0=\dfrac{1}{T_1}\displaystyle\int_{t_0}^{t_0+T_1} f(t)\,\mathrm{d}t$（直流分量）</div>
+<div class="formula">$a_n=\dfrac{2}{T_1}\displaystyle\int_{t_0}^{t_0+T_1} f(t)\cos(n\omega_1 t)\,\mathrm{d}t$，$b_n=\dfrac{2}{T_1}\displaystyle\int_{t_0}^{t_0+T_1} f(t)\sin(n\omega_1 t)\,\mathrm{d}t$</div>
+<div class="formula">合写形式：$f(t)=c_0+\displaystyle\sum_{n=1}^{\infty} c_n\cos(n\omega_1 t+\varphi_n)$，其中 $c_0=a_0$，$c_n=\sqrt{a_n^2+b_n^2}$，$\varphi_n=-\arctan\dfrac{b_n}{a_n}$</div>
+</div>
+
+<h3>2. 指数形式</h3>
+<div class="card">
+<div class="formula">$f(t)=\displaystyle\sum_{n=-\infty}^{\infty} F_n\,e^{\mathrm{j}n\omega_1 t}$，$F_n=\dfrac{1}{T_1}\displaystyle\int_{-\frac{T_1}{2}}^{\frac{T_1}{2}} f(t)\,e^{-\mathrm{j}n\omega_1 t}\,\mathrm{d}t$</div>
+<div class="formula">$F_0=a_0$，$F_n=\dfrac{a_n-\mathrm{j}b_n}{2}$，$F_{-n}=\dfrac{a_n+\mathrm{j}b_n}{2}$</div>
+<div class="formula">$|F_n|=|F_{-n}|=\dfrac{1}{2}\sqrt{a_n^2+b_n^2}=\dfrac{c_n}{2}$；$F_n=\dfrac{c_n}{2}e^{\mathrm{j}\varphi_n}$</div>
+</div>
+
+<h3>3. 对称性与傅里叶系数</h3>
+<div class="card">
+<div class="formula">偶函数 → 只含直流 + 余弦分量（$b_n=0$）</div>
+<div class="formula">奇函数 → 只含正弦分量（$a_n=0,\ a_0=0$）</div>
+<div class="formula">奇谐函数 $f(t)=-f\!\left(t\pm\dfrac{T_1}{2}\right)$ → 只有奇次谐波，偶次谐波为 0</div>
+<div class="formula">偶谐函数 $f(t)=f\!\left(t\pm\dfrac{T_1}{2}\right)$ → 只有偶次谐波，奇次谐波为 0</div>
+</div>
+
+<h3>4. 帕塞瓦尔定理（周期信号）</h3>
+<div class="card">
+<div class="formula">$\dfrac{1}{T_1}\displaystyle\int_{t_0}^{t_0+T_1}|f(t)|^2\,\mathrm{d}t=\sum_{n=-\infty}^{\infty}|F_n|^2=a_0^2+\dfrac{1}{2}\sum_{n=1}^{\infty}\left(a_n^2+b_n^2\right)=c_0^2+\dfrac{1}{2}\sum_{n=1}^{\infty}c_n^2$</div>
+</div>
+</section>
+
+<!-- ============ 5 傅里叶变换 ============ -->
+<section id="ch5">
+<h2>五、傅里叶变换（连续非周期）</h2>
+
+<h3>1. 定义</h3>
+<div class="card">
+<div class="formula">正变换：$F(\omega)=\mathcal{F}[f(t)]=\displaystyle\int_{-\infty}^{\infty} f(t)\,e^{-\mathrm{j}\omega t}\,\mathrm{d}t$</div>
+<div class="formula">逆变换：$f(t)=\mathcal{F}^{-1}[F(\omega)]=\dfrac{1}{2\pi}\displaystyle\int_{-\infty}^{\infty} F(\omega)\,e^{\mathrm{j}\omega t}\,\mathrm{d}\omega$</div>
+<div class="formula">$F(0)=\displaystyle\int_{-\infty}^{\infty} f(t)\,\mathrm{d}t$；$f(0)=\dfrac{1}{2\pi}\displaystyle\int_{-\infty}^{\infty} F(\omega)\,\mathrm{d}\omega$</div>
+</div>
+
+<h3>2. 常用傅里叶变换对</h3>
+<div class="card">
+<table>
+<tr><th>时域 $f(t)$</th><th>频域 $F(\omega)$</th></tr>
+<tr><td>$\delta(t)$</td><td>$1$</td></tr>
+<tr><td>$\delta'(t)$</td><td>$\mathrm{j}\omega$</td></tr>
+<tr><td>$u(t)$</td><td>$\pi\delta(\omega)+\dfrac{1}{\mathrm{j}\omega}$</td></tr>
+<tr><td>$tu(t)$</td><td>$\mathrm{j}\pi\delta'(\omega)-\dfrac{1}{\omega^2}$</td></tr>
+<tr><td>常数 $C$（直流）</td><td>$2\pi C\,\delta(\omega)$</td></tr>
+<tr><td>$\mathrm{sgn}(t)$</td><td>$\dfrac{2}{\mathrm{j}\omega}$</td></tr>
+<tr><td>$e^{-at}u(t)$（$a>0$）</td><td>$\dfrac{1}{a+\mathrm{j}\omega}$</td></tr>
+<tr><td>$e^{-a|t|}$（$a>0$）</td><td>$\dfrac{2a}{a^2+\omega^2}$</td></tr>
+<tr><td>$e^{-\mathrm{j}\omega_0 t}$</td><td>$2\pi\,\delta(\omega+\omega_0)$</td></tr>
+<tr><td>$\cos(\omega_0 t)$</td><td>$\pi\left[\delta(\omega+\omega_0)+\delta(\omega-\omega_0)\right]$</td></tr>
+<tr><td>$\sin(\omega_0 t)$</td><td>$\mathrm{j}\pi\left[\delta(\omega+\omega_0)-\delta(\omega-\omega_0)\right]$</td></tr>
+<tr><td>门函数 $g_\tau(t)$</td><td>$\tau\,\mathrm{Sa}\!\left(\dfrac{\omega\tau}{2}\right)$</td></tr>
+<tr><td>三角脉冲（高 $E$，底 $2\tau$）</td><td>$E\tau\,\mathrm{Sa}^2\!\left(\dfrac{\omega\tau}{2}\right)$</td></tr>
+<tr><td>$\mathrm{Sa}(at)$</td><td>$\dfrac{\pi}{a}\,g_{2a}(\omega)$</td></tr>
+<tr><td>$\mathrm{Sa}^2(at)$</td><td>$\dfrac{\pi}{a}\!\left(1-\dfrac{|\omega|}{2a}\right)g_{2a}(\omega)$</td></tr>
+<tr><td>$\dfrac{1}{t}$</td><td>$-\mathrm{j}\pi\,\mathrm{sgn}(\omega)$</td></tr>
+<tr><td>冲激串 $\displaystyle\sum_{n=-\infty}^{\infty}\delta(t-nT_1)$</td><td>$\omega_1\displaystyle\sum_{n=-\infty}^{\infty}\delta(\omega-n\omega_1)$，$\omega_1=\dfrac{2\pi}{T_1}$</td></tr>
+<tr><td>高斯脉冲 $e^{-(t/\tau)^2}$</td><td>$\tau\sqrt{\pi}\,e^{-(\omega\tau/2)^2}$</td></tr>
+<tr><td>$e^{-\mathrm{j}\omega_0 t}$（复指数）</td><td>$2\pi\,\delta(\omega+\omega_0)$</td></tr>
+</table>
+<div class="note">$\mathrm{Sa}(x)=\dfrac{\sin x}{x}$；门函数 $g_\tau(t)=1\ (|t|&lt;\tau/2)$，其余为 0。</div>
+</div>
+
+<h3>3. 傅里叶变换性质</h3>
+<div class="card">
+<table>
+<tr><th>性质</th><th>时域</th><th>频域</th></tr>
+<tr><td>线性</td><td>$a_1f_1(t)+a_2f_2(t)$</td><td>$a_1F_1(\omega)+a_2F_2(\omega)$</td></tr>
+<tr><td>对称性</td><td>$F(t)$</td><td>$2\pi\,f(-\omega)$</td></tr>
+<tr><td>时移</td><td>$f(t-t_0)$</td><td>$F(\omega)e^{-\mathrm{j}\omega t_0}$</td></tr>
+<tr><td>频移</td><td>$f(t)e^{\mathrm{j}\omega_0 t}$</td><td>$F(\omega-\omega_0)$</td></tr>
+<tr><td>尺度变换</td><td>$f(at)$（$a\neq0$）</td><td>$\dfrac{1}{|a|}F\!\left(\dfrac{\omega}{a}\right)$</td></tr>
+<tr><td>时域卷积</td><td>$f_1(t)*f_2(t)$</td><td>$F_1(\omega)F_2(\omega)$</td></tr>
+<tr><td>频域卷积</td><td>$f_1(t)f_2(t)$</td><td>$\dfrac{1}{2\pi}F_1(\omega)*F_2(\omega)$</td></tr>
+<tr><td>时域微分</td><td>$\dfrac{\mathrm{d}f(t)}{\mathrm{d}t}$</td><td>$\mathrm{j}\omega F(\omega)$</td></tr>
+<tr><td>时域积分</td><td>$\displaystyle\int_{-\infty}^{t} f(\tau)\,\mathrm{d}\tau$</td><td>$\dfrac{F(\omega)}{\mathrm{j}\omega}+\pi F(0)\delta(\omega)$</td></tr>
+<tr><td>频域微分</td><td>$(-\mathrm{j}t)f(t)$</td><td>$\dfrac{\mathrm{d}F(\omega)}{\mathrm{d}\omega}$</td></tr>
+<tr><td>频域积分</td><td>$\pi f(0)\delta(t)-\dfrac{f(t)}{\mathrm{j}t}$</td><td>$\displaystyle\int_{-\infty}^{\omega} F(\eta)\,\mathrm{d}\eta$</td></tr>
+<tr><td>共轭</td><td>$f^*(t)$</td><td>$F^*(-\omega)$</td></tr>
+<tr><td>调制</td><td>$f(t)\cos(\omega_0 t)$</td><td>$\dfrac{1}{2}\left[F(\omega+\omega_0)+F(\omega-\omega_0)\right]$</td></tr>
+</table>
+<div class="note">奇偶虚实性：实信号 FT 实部为偶、虚部为奇，幅度偶、相位奇；实偶 ↔ 实偶，实奇 ↔ 虚奇。</div>
+</div>
+
+<h3>4. 帕塞瓦尔定理（能量信号）</h3>
+<div class="card">
+<div class="formula">$\displaystyle\int_{-\infty}^{\infty}|f(t)|^2\,\mathrm{d}t=\dfrac{1}{2\pi}\int_{-\infty}^{\infty}|F(\omega)|^2\,\mathrm{d}\omega$</div>
+</div>
+
+<h3>5. 周期信号的傅里叶变换</h3>
+<div class="card">
+<div class="formula">截取周期信号一个周期的单脉冲 $f_0(t)$，其 FT 为 $F_0(\omega)$，则</div>
+<div class="formula">$F(\omega)=2\pi\displaystyle\sum_{n=-\infty}^{\infty} F_n\,\delta(\omega-n\omega_1)$，其中 $F_n=\dfrac{1}{T_1}F_0(\omega)\Big|_{\omega=n\omega_1}$</div>
+</div>
+</section>
+
+<!-- ============ 6 拉普拉斯变换 ============ -->
+<section id="ch6">
+<h2>六、拉普拉斯变换（复频域）</h2>
+
+<h3>1. 定义与收敛域</h3>
+<div class="card">
+<div class="formula">双边拉氏变换：$F(s)=\mathcal{L}[f(t)]=\displaystyle\int_{-\infty}^{\infty} f(t)\,e^{-st}\,\mathrm{d}t$，$s=\sigma+\mathrm{j}\omega$</div>
+<div class="formula">单边拉氏变换：$F(s)=\displaystyle\int_{0^-}^{\infty} f(t)\,e^{-st}\,\mathrm{d}t$（信号与系统常用）</div>
+<div class="formula">因果信号 $e^{-at}u(t)$ 的 ROC：$\mathrm{Re}[s]&gt;-a$（极点右侧半平面）</div>
+</div>
+
+<h3>2. 拉氏变换性质</h3>
+<div class="card">
+<table>
+<tr><th>性质</th><th>时域</th><th>单边拉氏变换</th></tr>
+<tr><td>线性</td><td>$K_1f_1+K_2f_2$</td><td>$K_1F_1(s)+K_2F_2(s)$</td></tr>
+<tr><td>时域微分</td><td>$\dfrac{\mathrm{d}f}{\mathrm{d}t}$</td><td>$sF(s)-f(0^-)$</td></tr>
+<tr><td>时域二阶微分</td><td>$\dfrac{\mathrm{d}^2f}{\mathrm{d}t^2}$</td><td>$s^2F(s)-sf(0^-)-f'(0^-)$</td></tr>
+<tr><td>时域积分</td><td>$\displaystyle\int_{-\infty}^{t} f(\tau)\,\mathrm{d}\tau$</td><td>$\dfrac{F(s)}{s}+\dfrac{1}{s}\displaystyle\int_{-\infty}^{0^-} f(\tau)\,\mathrm{d}\tau$</td></tr>
+<tr><td>时移</td><td>$f(t-t_0)u(t-t_0)$（$t_0&gt;0$）</td><td>$e^{-st_0}F(s)$</td></tr>
+<tr><td>s 域平移</td><td>$e^{-s_0 t}f(t)$</td><td>$F(s+s_0)$</td></tr>
+<tr><td>卷积定理</td><td>$f_1(t)*f_2(t)$</td><td>$F_1(s)F_2(s)$</td></tr>
+<tr><td>尺度变换</td><td>$f(at)$（$a&gt;0$）</td><td>$\dfrac{1}{a}F\!\left(\dfrac{s}{a}\right)$</td></tr>
+<tr><td>s 域微分</td><td>$(-t)f(t)$</td><td>$\dfrac{\mathrm{d}F(s)}{\mathrm{d}s}$</td></tr>
+<tr><td>s 域积分</td><td>$\dfrac{f(t)}{t}$</td><td>$\displaystyle\int_{s}^{\infty} F(\eta)\,\mathrm{d}\eta$</td></tr>
+<tr><td>初值定理</td><td colspan="2">$f(0^+)=\displaystyle\lim_{s\to\infty} sF(s)$（$F(s)$ 须为真分式）</td></tr>
+<tr><td>终值定理</td><td colspan="2">$f(\infty)=\displaystyle\lim_{s\to 0} sF(s)$（终值存在时）</td></tr>
+</table>
+</div>
+
+<h3>3. 常用拉氏变换对</h3>
+<div class="card">
+<table>
+<tr><th>时域 $f(t)$</th><th>$F(s)$</th><th>ROC</th></tr>
+<tr><td>$\delta(t)$</td><td>$1$</td><td>全 s 平面</td></tr>
+<tr><td>$u(t)$</td><td>$\dfrac{1}{s}$</td><td>$\mathrm{Re}[s]&gt;0$</td></tr>
+<tr><td>$e^{-at}u(t)$</td><td>$\dfrac{1}{s+a}$</td><td>$\mathrm{Re}[s]&gt;-a$</td></tr>
+<tr><td>$\delta(t-t_0)$</td><td>$e^{-st_0}$</td><td>全 s 平面</td></tr>
+<tr><td>$\delta^{(n)}(t)$</td><td>$s^n$</td><td>全 s 平面</td></tr>
+<tr><td>$t^n u(t)$</td><td>$\dfrac{n!}{s^{n+1}}$</td><td>$\mathrm{Re}[s]&gt;0$</td></tr>
+<tr><td>$\sin(\omega_0 t)u(t)$</td><td>$\dfrac{\omega_0}{s^2+\omega_0^2}$</td><td>$\mathrm{Re}[s]&gt;0$</td></tr>
+<tr><td>$\cos(\omega_0 t)u(t)$</td><td>$\dfrac{s}{s^2+\omega_0^2}$</td><td>$\mathrm{Re}[s]&gt;0$</td></tr>
+<tr><td>$t\sin(\omega_0 t)u(t)$</td><td>$\dfrac{2\omega_0 s}{(s^2+\omega_0^2)^2}$</td><td>$\mathrm{Re}[s]&gt;0$</td></tr>
+<tr><td>$t\cos(\omega_0 t)u(t)$</td><td>$\dfrac{s^2-\omega_0^2}{(s^2+\omega_0^2)^2}$</td><td>$\mathrm{Re}[s]&gt;0$</td></tr>
+<tr><td>$e^{-at}\sin(\omega_0 t)u(t)$</td><td>$\dfrac{\omega_0}{(s+a)^2+\omega_0^2}$</td><td>$\mathrm{Re}[s]&gt;-a$</td></tr>
+<tr><td>$e^{-at}\cos(\omega_0 t)u(t)$</td><td>$\dfrac{s+a}{(s+a)^2+\omega_0^2}$</td><td>$\mathrm{Re}[s]&gt;-a$</td></tr>
+<tr><td>$\displaystyle\sum_{n=0}^{\infty}\delta(t-nT)$</td><td>$\dfrac{1}{1-e^{-sT}}$</td><td>$\mathrm{Re}[s]&gt;0$</td></tr>
+</table>
+<div class="note">记忆技巧：时域乘 $e^{-at}$，s 域中 $s\to s+a$，ROC 也相应平移。</div>
+</div>
+
+<h3>4. 单边拉氏变换与傅里叶变换的关系</h3>
+<div class="card">
+<div class="formula">(1) 极点全在左半平面 → $F(\omega)=F(s)\big|_{s=\mathrm{j}\omega}$</div>
+<div class="formula">(2) 极点全在左半平面 + 虚轴上有一阶极点 → $F(\omega)=F(s)\big|_{s=\mathrm{j}\omega}+\displaystyle\sum_{n}\pi K_n\,\delta(\omega-\omega_n)$</div>
+<div class="formula">(3) 有极点在右半平面 → 傅里叶变换不存在</div>
+</div>
+</section>
+
+<!-- ============ 7 z 变换 ============ -->
+<section id="ch7">
+<h2>七、z 变换（z 域）</h2>
+
+<h3>1. 定义与收敛域</h3>
+<div class="card">
+<div class="formula">双边 z 变换：$F(z)=\mathcal{Z}[f[n]]=\displaystyle\sum_{n=-\infty}^{\infty} f[n]\,z^{-n}$</div>
+<div class="formula">单边 z 变换：$F(z)=\displaystyle\sum_{n=0}^{\infty} f[n]\,z^{-n}$</div>
+<div class="formula">因果序列 $a^n u[n]$ 的 ROC：$|z|&gt;|a|$（圆外）；反因果序列 ROC 为圆内</div>
+</div>
+
+<h3>2. z 变换性质</h3>
+<div class="card">
+<table>
+<tr><th>性质</th><th>时域</th><th>单边 z 变换</th></tr>
+<tr><td>线性</td><td>$a_1f_1[n]+a_2f_2[n]$</td><td>$a_1F_1(z)+a_2F_2(z)$</td></tr>
+<tr><td>尺度（乘 $a^n$）</td><td>$a^n f[n]$</td><td>$F\!\left(\dfrac{z}{a}\right)$</td></tr>
+<tr><td>右移</td><td>$f[n-m]$</td><td>$z^{-m}F(z)+\displaystyle\sum_{k=-m}^{-1} f[k]\,z^{-m-k}$</td></tr>
+<tr><td>左移</td><td>$f[n+m]$</td><td>$z^{m}F(z)-\displaystyle\sum_{k=0}^{m-1} f[k]\,z^{m-k}$</td></tr>
+<tr><td>常见移位</td><td>$f[n-1]$</td><td>$z^{-1}F(z)+f[-1]$</td></tr>
+<tr><td></td><td>$f[n-2]$</td><td>$z^{-2}F(z)+z^{-1}f[-1]+f[-2]$</td></tr>
+<tr><td></td><td>$f[n+1]$</td><td>$zF(z)-zf[0]$</td></tr>
+<tr><td></td><td>$f[n+2]$</td><td>$z^2F(z)-z^2f[0]-zf[1]$</td></tr>
+<tr><td>z 域微分（乘 n）</td><td>$nf[n]$</td><td>$-z\dfrac{\mathrm{d}F(z)}{\mathrm{d}z}$</td></tr>
+<tr><td>时域卷积</td><td>$f_1[n]*f_2[n]$</td><td>$F_1(z)F_2(z)$</td></tr>
+<tr><td>时域反转</td><td>$f[-n]$</td><td>$F\!\left(\dfrac{1}{z}\right)$</td></tr>
+<tr><td>部分和</td><td>$\displaystyle\sum_{m=-\infty}^{n} f[m]$</td><td>$\dfrac{z}{z-1}F(z)$</td></tr>
+<tr><td>初值定理</td><td colspan="2">$f[0]=\displaystyle\lim_{z\to\infty} F(z)$（因果序列）</td></tr>
+<tr><td>终值定理</td><td colspan="2">$f[\infty]=\displaystyle\lim_{z\to1}(z-1)F(z)$（$n\to\infty$ 收敛时）</td></tr>
+</table>
+</div>
+
+<h3>3. 常用序列的 z 变换</h3>
+<div class="card">
+<table>
+<tr><th>序列 $f[n]$</th><th>$F(z)$</th><th>ROC</th></tr>
+<tr><td>$\delta[n]$</td><td>$1$</td><td>全 z 平面</td></tr>
+<tr><td>$u[n]$</td><td>$\dfrac{z}{z-1}$</td><td>$|z|&gt;1$</td></tr>
+<tr><td>$a^n u[n]$</td><td>$\dfrac{z}{z-a}$</td><td>$|z|&gt;|a|$</td></tr>
+<tr><td>$n\,u[n]$</td><td>$\dfrac{z}{(z-1)^2}$</td><td>$|z|&gt;1$</td></tr>
+<tr><td>$\dfrac{n(n-1)}{2}u[n]$</td><td>$\dfrac{z}{(z-1)^3}$</td><td>$|z|&gt;1$</td></tr>
+<tr><td>$e^{\mathrm{j}\omega_0 n}u[n]$</td><td>$\dfrac{z}{z-e^{\mathrm{j}\omega_0}}$</td><td>$|z|&gt;1$</td></tr>
+<tr><td>$\sin(\omega_0 n)u[n]$</td><td>$\dfrac{z\sin\omega_0}{z^2-2z\cos\omega_0+1}$</td><td>$|z|&gt;1$</td></tr>
+<tr><td>$\cos(\omega_0 n)u[n]$</td><td>$\dfrac{z(z-\cos\omega_0)}{z^2-2z\cos\omega_0+1}$</td><td>$|z|&gt;1$</td></tr>
+<tr><td>$\sin\!\left(\dfrac{\pi}{2}n\right)u[n]$</td><td>$\dfrac{z}{z^2+1}$</td><td>$|z|&gt;1$</td></tr>
+<tr><td>$\cos\!\left(\dfrac{\pi}{2}n\right)u[n]$</td><td>$\dfrac{z^2}{z^2+1}$</td><td>$|z|&gt;1$</td></tr>
+<tr><td>$a^n\sin(\omega_0 n)u[n]$</td><td>$\dfrac{az\sin\omega_0}{z^2-2az\cos\omega_0+a^2}$</td><td>$|z|&gt;|a|$</td></tr>
+<tr><td>$a^n\cos(\omega_0 n)u[n]$</td><td>$\dfrac{z(z-a\cos\omega_0)}{z^2-2az\cos\omega_0+a^2}$</td><td>$|z|&gt;|a|$</td></tr>
+<tr><td>$-u[-n-1]$</td><td>$\dfrac{z}{z-1}$</td><td>$|z|&lt;1$</td></tr>
+</table>
+</div>
+
+<h3>4. s 平面与 z 平面的映射</h3>
+<div class="card">
+<div class="formula">$z=e^{sT}=e^{\sigma T}\,e^{\mathrm{j}\omega T}=\rho\,e^{\mathrm{j}\theta}$，其中 $\rho=e^{\sigma T}$，$\theta=\omega T$</div>
+<div class="formula">$\sigma=\dfrac{1}{T}\ln\rho$，$\omega=\dfrac{1}{T}(\theta+2m\pi)$，$m=0,\pm1,\pm2,\dots$</div>
+<div class="note">s 左半平面 ↔ z 单位圆内；s 虚轴 ↔ z 单位圆；s 右半平面 ↔ z 单位圆外。</div>
+</div>
+</section>
+
+<!-- ============ 8 抽样定理 ============ -->
+<section id="ch8">
+<h2>八、抽样定理</h2>
+
+<h3>1. 理想冲激抽样</h3>
+<div class="card">
+<div class="formula">冲激串：$p(t)=\displaystyle\sum_{n=-\infty}^{\infty}\delta(t-nT_s)$</div>
+<div class="formula">抽样信号：$f_s(t)=f(t)\,p(t)=\displaystyle\sum_{n=-\infty}^{\infty} f(nT_s)\,\delta(t-nT_s)$</div>
+<div class="formula">频谱：$F_s(\omega)=\dfrac{1}{2\pi}F(\omega)*\omega_s\displaystyle\sum_{n=-\infty}^{\infty}\delta(\omega-n\omega_s)=\dfrac{1}{T_s}\sum_{n=-\infty}^{\infty}F(\omega-n\omega_s)$</div>
+</div>
+
+<h3>2. 矩形脉冲抽样（自然抽样）</h3>
+<div class="card">
+<div class="formula">$F_s(\omega)=\dfrac{\tau}{T_s}\displaystyle\sum_{n=-\infty}^{\infty}\mathrm{Sa}\!\left(\dfrac{n\omega_s\tau}{2}\right)F(\omega-n\omega_s)$</div>
+</div>
+
+<h3>3. 奈奎斯特（低通）抽样定理</h3>
+<div class="card">
+<div class="formula">带限信号 $f(t)$，最高频率 $\omega_m$（或 $f_m$），抽样角频率 $\omega_s=\dfrac{2\pi}{T_s}$</div>
+<div class="formula">不混叠条件：$\omega_s&gt;2\omega_m$，即 $f_s&gt;2f_m$，或 $T_s&lt;\dfrac{1}{2f_m}$</div>
+<div class="formula">奈奎斯特频率：$f_s=2f_m$；奈奎斯特间隔：$T_s=\dfrac{1}{2f_m}$</div>
+<div class="formula">恢复：$f(t)=\displaystyle\sum_{n=-\infty}^{\infty} f(nT_s)\,\mathrm{Sa}\!\left[\omega_c(t-nT_s)\right]$，$\omega_c=\dfrac{\omega_s}{2}$</div>
+</div>
+
+<h3>4. 带通抽样定理</h3>
+<div class="card">
+<div class="formula">带通信号带宽 $B=f_H-f_L$，$f_H=nB+kB$（$n$ 为不超过 $\dfrac{f_H}{B}$ 的最大整数，$0\le k&lt;1$）</div>
+<div class="formula">最小抽样率：$f_s=\dfrac{2f_H}{n}$，或 $f_s=2B\left(1+\dfrac{k}{n}\right)=\dfrac{2(f_L+B)}{n}$</div>
+<div class="formula">特例：当 $f_H=nB$（$k=0$）时，$f_s=2B$</div>
+</div>
+</section>
+
+<!-- ============ 9 特征函数法/正弦稳态 ============ -->
+<section id="ch9">
+<h2>九、特征函数法与正弦稳态响应</h2>
+
+<h3>1. 连续系统</h3>
+<div class="card">
+<div class="formula">输入 $e^{\mathrm{j}\omega_0 t}$ → 稳态响应 $H(\mathrm{j}\omega_0)\,e^{\mathrm{j}\omega_0 t}$</div>
+<div class="formula">输入 $A\sin(\omega_0 t+\varphi)$ → 稳态响应 $A|H(\mathrm{j}\omega_0)|\sin\big[\omega_0 t+\varphi+\angle H(\mathrm{j}\omega_0)\big]$</div>
+<div class="formula">输入 $e^{s_0 t}$（$s_0$ 在 ROC 内）→ 零状态响应 $H(s_0)\,e^{s_0 t}$</div>
+</div>
+
+<h3>2. 离散系统</h3>
+<div class="card">
+<div class="formula">输入 $e^{\mathrm{j}\omega_0 n}$ → 稳态响应 $H(e^{\mathrm{j}\omega_0})\,e^{\mathrm{j}\omega_0 n}$</div>
+<div class="formula">输入 $A\sin(\omega_0 n+\varphi)$ → 稳态响应 $A|H(e^{\mathrm{j}\omega_0})|\sin\big[\omega_0 n+\varphi+\angle H(e^{\mathrm{j}\omega_0})\big]$</div>
+<div class="formula">输入 $a^n$（$a$ 在 ROC 内）→ 零状态响应 $H(a)\,a^n$</div>
+</div>
+</section>
+
+<!-- ============ 10 梅森公式 ============ -->
+<section id="ch10">
+<h2>十、梅森公式（信号流图）</h2>
+<div class="card">
+<div class="formula">系统函数：$H=\dfrac{1}{\Delta}\displaystyle\sum_{i} P_i\,\Delta_i$</div>
+<div class="formula">$\Delta=1-\displaystyle\sum_{a}L_a+\sum_{b,c}L_bL_c-\sum_{d,e,f}L_dL_eL_f+\cdots$</div>
+<div class="formula">其中：$\sum L_a$ 是所有不同回路增益之和；$\sum L_bL_c$ 是所有两两不接触回路增益乘积之和；$\sum L_dL_eL_f$ 是所有三个互不接触回路增益乘积之和……</div>
+<div class="formula">$P_i$：第 $i$ 条前向通路增益；$\Delta_i$：把第 $i$ 条前向通路去掉后，剩余子图对应的 $\Delta$</div>
+<div class="note">前向通路：从输入节点到输出节点、不重复经过任何节点的路径。</div>
+</div>
+</section>
+
+<!-- ============ 11 稳定性判据 ============ -->
+<section id="ch11">
+<h2>十一、稳定性判据</h2>
+
+<h3>1. 劳斯判据（连续系统）</h3>
+<div class="card">
+<div class="formula">二阶：$H(s)$ 分母为 $s^2+\alpha s+\beta$，极点全在左半平面 ⇔ $\alpha&gt;0,\ \beta&gt;0$</div>
+<div class="formula">三阶：分母 $s^3+\alpha s^2+\beta s+\gamma$，稳定 ⇔ $\alpha&gt;0,\ \beta&gt;0,\ \gamma&gt;0$ 且 $\alpha\beta&gt;\gamma$</div>
+<div class="note">一般方法：列劳斯表，第一列元素符号无改变（全为正）则稳定，符号改变次数 = 右半平面极点数。</div>
+</div>
+
+<h3>2. 朱里准则（离散系统）</h3>
+<div class="card">
+<div class="formula">二阶 $H(z)$：分母 $z^2+\alpha z+\beta$ 的根全在单位圆内 ⇔ $|\beta|&lt;1$ 且 $|\alpha|&lt;1+\beta$</div>
+<div class="note">一般方法：列朱里表，按 $D(z)\big|_{z=1}&gt;0$、$(-1)^n D(z)\big|_{z=-1}&gt;0$ 及约束条件判断。</div>
+</div>
+</section>
+
+<!-- ============ 12 背诵模式 ============ -->
+<section id="ch12">
+<h2>十二、背诵模式</h2>
+<div class="card">
+<div class="controls">
+  <span class="tag">抽卡复习</span>
+  <select id="catSel">
+    <option value="all">全部</option>
+    <option value="ft">FT 变换对</option>
+    <option value="lt">LT 变换对</option>
+    <option value="zt">z 变换对</option>
+    <option value="prop">性质</option>
+  </select>
+  <button class="btn" id="nextBtn">下一题 →</button>
+  <button class="btn" id="resetBtn">重置进度</button>
+</div>
+<div class="flashcard" id="fc">
+  <div class="front">
+    <div class="cat" id="fcCat"></div>
+    <div class="formula center" id="fcFront"></div>
+  </div>
+  <div class="hint">点击卡片查看答案</div>
+</div>
+<div class="mem-foot">
+  <button class="btn mark" id="knowBtn">✓ 记住了</button>
+  <button class="btn" id="againBtn">✗ 再练一次</button>
+  <span class="stat" id="stat"></span>
+</div>
+<div class="note" style="margin-top:14px">「记住了」的卡片之后不再出现；「再练一次」的卡片会加回待背队列。答案背面的公式用 KaTeX 渲染，支持手机上点击翻转。</div>
+</div>
+</section>
+
+<section id="d1">
+<h2>数点 · 触发器</h2>
+<div class="card">
+<h4>JK 触发器</h4>
+<div class="dcell">
+<div>
+<div class="ttwrap"><table>
+<tr><th>J</th><th>K</th><th>Q<sup>n+1</sup></th><th>说明</th></tr>
+<tr><td>0</td><td>0</td><td>Q<sup>n</sup></td><td>保持</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>置 0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>置 1</td></tr>
+<tr><td>1</td><td>1</td><td>Q̅<sup>n</sup></td><td>翻转</td></tr>
+</table></div>
+<div class="formula">$Q^{n+1}=J\,\overline{Q^n}+\overline{K}\,Q^n$</div>
+</div>
+<div>
+<div class="ttwrap"><table>
+<tr><th>D</th><th>Q<sup>n+1</sup></th></tr>
+<tr><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1</td></tr>
+</table></div>
+<div class="formula">$Q^{n+1}=D$</div>
+</div>
+<div>
+<div class="ttwrap"><table>
+<tr><th>T</th><th>Q<sup>n+1</sup></th></tr>
+<tr><td>0</td><td>Q<sup>n</sup></td></tr>
+<tr><td>1</td><td>Q̅<sup>n</sup></td></tr>
+</table></div>
+<div class="formula">$Q^{n+1}=T\oplus Q^n$</div>
+</div>
+<div>
+<div class="ttwrap"><table>
+<tr><th>S</th><th>R</th><th>Q<sup>n+1</sup></th><th>说明</th></tr>
+<tr><td>0</td><td>0</td><td>Q<sup>n</sup></td><td>保持</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>置 0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>置 1</td></tr>
+<tr><td>1</td><td>1</td><td>×</td><td>不允许</td></tr>
+</table></div>
+<div class="formula">$Q^{n+1}=S+\overline{R}\,Q^n$，约束 $SR=0$</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="d2">
+<h2>数点 · 计数器</h2>
+<div class="card">
+<h4>74161 四位二进制同步计数器</h4>
+<div class="ttwrap"><table>
+<tr><th>CR</th><th>LD</th><th>EP</th><th>ET</th><th>CP</th><th>功能</th></tr>
+<tr><td>0</td><td>×</td><td>×</td><td>×</td><td>×</td><td>异步清零</td></tr>
+<tr><td>1</td><td>0</td><td>×</td><td>×</td><td>↑</td><td>同步置数</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>×</td><td>×</td><td>保持</td></tr>
+<tr><td>1</td><td>1</td><td>×</td><td>0</td><td>×</td><td>保持（CO=0）</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>↑</td><td>计数（0→15）</td></tr>
+</table></div>
+<div class="note">模 16；CR、LD 低有效；计数需 EP=ET=1；CO=Q0Q1Q2Q3·ET。</div>
+<h4>74160 十进制同步计数器（BCD）</h4>
+<div class="ttwrap"><table>
+<tr><th>CR</th><th>LD</th><th>EP</th><th>ET</th><th>CP</th><th>功能</th></tr>
+<tr><td>0</td><td>×</td><td>×</td><td>×</td><td>×</td><td>异步清零</td></tr>
+<tr><td>1</td><td>0</td><td>×</td><td>×</td><td>↑</td><td>同步置数</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>×</td><td>×</td><td>保持</td></tr>
+<tr><td>1</td><td>1</td><td>×</td><td>0</td><td>×</td><td>保持（CO=0）</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>↑</td><td>计数（0→9）</td></tr>
+</table></div>
+<div class="note">模 10（8421BCD）；CR、LD 低有效；计数需 EP=ET=1；CO=Q0Q3·ET。</div>
+<h4>74163 四位二进制同步计数器</h4>
+<div class="ttwrap"><table>
+<tr><th>CR</th><th>LD</th><th>EP</th><th>ET</th><th>CP</th><th>功能</th></tr>
+<tr><td>0</td><td>×</td><td>×</td><td>×</td><td>↑</td><td>同步清零</td></tr>
+<tr><td>1</td><td>0</td><td>×</td><td>×</td><td>↑</td><td>同步置数</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>×</td><td>×</td><td>保持</td></tr>
+<tr><td>1</td><td>1</td><td>×</td><td>0</td><td>×</td><td>保持（CO=0）</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>↑</td><td>计数（0→15）</td></tr>
+</table></div>
+<div class="note">模 16；CR 同步清零、LD 低有效；与 74161 区别在 CR 需 CP 上升沿才清。</div>
+<h4>74192 十进制同步可逆计数器</h4>
+<div class="ttwrap"><table>
+<tr><th>CR</th><th>LD</th><th>CPU</th><th>CPD</th><th>功能</th></tr>
+<tr><td>1</td><td>×</td><td>×</td><td>×</td><td>异步清零</td></tr>
+<tr><td>0</td><td>0</td><td>×</td><td>×</td><td>异步置数</td></tr>
+<tr><td>0</td><td>1</td><td>↑</td><td>1</td><td>加计数（0→9）</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>↑</td><td>减计数（9→0）</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>保持</td></tr>
+</table></div>
+<div class="note">模 10 可逆；CR 高有效、LD 低有效；双时钟 CPU/CPD 分别控制加/减。</div>
+</div>
+</section>
+
+<section id="d3">
+<h2>数点 · 移位寄存器</h2>
+<div class="card">
+<h4>74194 四位双向移位寄存器</h4>
+<div class="ttwrap"><table>
+<tr><th>CR</th><th>S1</th><th>S0</th><th>CP</th><th>功能</th></tr>
+<tr><td>0</td><td>×</td><td>×</td><td>×</td><td>异步清零</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>↑</td><td>保持</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>↑</td><td>右移（DSR→Q0）</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>↑</td><td>左移（DSL→Q3）</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>↑</td><td>并行置数</td></tr>
+</table></div>
+<div class="note">CR 低有效；S1S0=01 右移、10 左移、11 置数；DSR/DSL 为串行输入。</div>
+</div>
+</section>
+
+<section id="d4">
+<h2>数点 · 半加器 / 全加器</h2>
+<div class="card">
+<h4>半加器（HA）</h4>
+<div class="ttwrap"><table>
+<tr><th>A</th><th>B</th><th>和 S</th><th>进位 C</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+</table></div>
+<div class="formula">$S=A\oplus B$，$C=AB$</div>
+<h4>全加器（FA）</h4>
+<div class="ttwrap"><table>
+<tr><th>A</th><th>B</th><th>Ci</th><th>和 S</th><th>进位 Co</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+</table></div>
+<div class="formula">$S=A\oplus B\oplus C_i$，$C_o=AB+(A\oplus B)C_i$</div>
+</div>
+</section>
+
+
+
+
+<section id="d5">
+<h2>数点 · 数据选择器</h2>
+<div class="card">
+<h4>74151 八选一</h4>
+<div class="formula">$Y=\displaystyle\sum_{i=0}^{7} m_i\,D_i$（EN=0）</div>
+<h4>74153 双四选一</h4>
+<div class="formula">$Y=m_0D_0+m_1D_1+m_2D_2+m_3D_3$（EN=0）</div>
+<div class="note">74153 内含两个独立 4 选 1，共享地址 A1A0，各自使能 EN。</div>
+</div>
+</section>
+
+<section id="d6">
+<h2>数点 · 运算器</h2>
+<div class="card">
+<h4>7483 四位二进制加法器</h4>
+<div class="formula">$S_3S_2S_1S_0 = A_3A_2A_1A_0 + B_3B_2B_1B_0 + CI$，$CO$ 为最高位进位</div>
+<h4>7485 四位数值比较器</h4>
+<div class="formula">比较 $A_3A_2A_1A_0$ 与 $B_3B_2B_1B_0$，输出 $A\gt B$、$A\lt B$、$A=B$</div>
+<div class="note">7485 级联输入 I(A&gt;B)、I(A&lt;B)、I(A=B) 仅当 A=B 时起作用。</div>
+</div>
+</section>
+
+<section id="d7">
+<h2>数点 · 译码器 / 编码器</h2>
+<div class="card">
+<h4>74138 三八译码器</h4>
+<div class="formula">$Y_i=\overline{m_i}$（输出低有效）；E3=1、E2=E1=0 时译码</div>
+<h4>74139 双二四译码器</h4>
+<div class="formula">$Y_i=\overline{m_i}$（输出低有效）；E=0 使能</div>
+<h4>74148 八三优先编码器</h4>
+<div class="formula">输入输出均低有效，I7 优先级最高；GS=0 表示有有效输入</div>
+</div>
+</section>
+
+</main>
+
+<script>
+/* ===== 标签导航 ===== */
+const MODULES = [
+  {id:'sig', label:'信号与系统', subs:[
+    ['ch1','一、冲激信号'],['ch2','二、卷积'],['ch3','三、响应关系'],
+    ['ch4','四、傅里叶级数'],['ch5','五、傅里叶变换'],['ch6','六、拉氏变换'],
+    ['ch7','七、z 变换'],['ch8','八、抽样定理'],['ch9','九、正弦稳态'],
+    ['ch10','十、梅森公式'],['ch11','十一、稳定性'],['ch12','十二、背诵模式'],
+  ]},
+  {id:'sd', label:'数点', subs:[
+    ['d1','触发器'],['d2','计数器'],['d3','移位寄存器'],
+    ['d4','半加器/全加器'],['d5','数据选择器'],['d6','运算器'],['d7','译码器/编码器'],
+  ]},
+];
+const nav = document.getElementById('nav');
+const subnav = document.getElementById('subnav');
+let curModule = 'sig';
+let curSub = 'ch1';
+
+function renderModuleTabs(){
+  nav.innerHTML = '';
+  MODULES.forEach(m=>{
+    const b = document.createElement('button');
+    b.className='tab'; b.textContent=m.label; b.dataset.id=m.id;
+    b.onclick=()=>selectModule(m.id);
+    nav.appendChild(b);
+  });
+}
+function renderSubTabs(){
+  subnav.innerHTML = '';
+  const m = MODULES.find(x=>x.id===curModule);
+  subnav.style.display = 'flex';
+  m.subs.forEach(([id,label])=>{
+    const b = document.createElement('button');
+    b.className='tab'; b.textContent=label; b.dataset.id=id;
+    b.onclick=()=>selectSub(id);
+    subnav.appendChild(b);
+  });
+}
+function showSection(id){
+  document.querySelectorAll('#nav .tab').forEach(t=>t.classList.toggle('on', t.dataset.id===curModule));
+  document.querySelectorAll('#subnav .tab').forEach(t=>t.classList.toggle('on', t.dataset.id===id));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on', s.id===id));
+  window.scrollTo({top:0});
+}
+function selectModule(id){
+  curModule = id;
+  curSub = MODULES.find(x=>x.id===id).subs[0][0];
+  renderSubTabs();
+  showSection(curSub);
+}
+function selectSub(id){
+  curSub = id;
+  showSection(id);
+}
+renderModuleTabs();
+selectModule('sig');
+
+/* ===== 主题切换 ===== */
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.onclick=()=>{
+  const dark = document.body.classList.toggle('dark');
+  themeBtn.textContent = dark ? '☀️ 浅色' : '🌙 深色';
+};
+
+/* ===== 背诵数据 ===== */
+const MEM = [
+  // FT 变换对
+  {c:'ft', f:'\\delta(t) \\ \\text{的傅里叶变换}', b:'1'},
+  {c:'ft', f:'\\delta\'(t) \\ \\text{的傅里叶变换}', b:'\\mathrm{j}\\omega'},
+  {c:'ft', f:'u(t) \\ \\text{的傅里叶变换}', b:'\\pi\\delta(\\omega)+\\dfrac{1}{\\mathrm{j}\\omega}'},
+  {c:'ft', f:'\\mathrm{sgn}(t) \\ \\text{的傅里叶变换}', b:'\\dfrac{2}{\\mathrm{j}\\omega}'},
+  {c:'ft', f:'e^{-at}u(t)\\ (a>0) \\ \\text{的傅里叶变换}', b:'\\dfrac{1}{a+\\mathrm{j}\\omega}'},
+  {c:'ft', f:'e^{-a|t|}\\ (a>0) \\ \\text{的傅里叶变换}', b:'\\dfrac{2a}{a^2+\\omega^2}'},
+  {c:'ft', f:'\\cos(\\omega_0 t) \\ \\text{的傅里叶变换}', b:'\\pi[\\delta(\\omega+\\omega_0)+\\delta(\\omega-\\omega_0)]'},
+  {c:'ft', f:'\\sin(\\omega_0 t) \\ \\text{的傅里叶变换}', b:'\\mathrm{j}\\pi[\\delta(\\omega+\\omega_0)-\\delta(\\omega-\\omega_0)]'},
+  {c:'ft', f:'\\text{门函数 } g_\\tau(t) \\ \\text{的傅里叶变换}', b:'\\tau\\,\\mathrm{Sa}\\!\\left(\\dfrac{\\omega\\tau}{2}\\right)'},
+  {c:'ft', f:'\\mathrm{Sa}(at) \\ \\text{的傅里叶变换}', b:'\\dfrac{\\pi}{a}\\,g_{2a}(\\omega)'},
+  {c:'ft', f:'\\dfrac{1}{t} \\ \\text{的傅里叶变换}', b:'-\\mathrm{j}\\pi\\,\\mathrm{sgn}(\\omega)'},
+  {c:'ft', f:'\\text{冲激串 } \\sum\\delta(t-nT_1) \\ \\text{的傅里叶变换}', b:'\\omega_1\\sum\\delta(\\omega-n\\omega_1)'},
+  {c:'ft', f:'\\text{高斯脉冲 } e^{-(t/\\tau)^2} \\ \\text{的傅里叶变换}', b:'\\tau\\sqrt{\\pi}\\,e^{-(\\omega\\tau/2)^2}'},
+  {c:'ft', f:'\\text{常数 } C \\text{（直流）的傅里叶变换}', b:'2\\pi C\\,\\delta(\\omega)'},
+  // LT 变换对
+  {c:'lt', f:'u(t) \\ \\text{的拉氏变换}', b:'\\dfrac{1}{s}'},
+  {c:'lt', f:'e^{-at}u(t) \\ \\text{的拉氏变换}', b:'\\dfrac{1}{s+a}'},
+  {c:'lt', f:'t^n u(t) \\ \\text{的拉氏变换}', b:'\\dfrac{n!}{s^{n+1}}'},
+  {c:'lt', f:'\\sin(\\omega_0 t)u(t) \\ \\text{的拉氏变换}', b:'\\dfrac{\\omega_0}{s^2+\\omega_0^2}'},
+  {c:'lt', f:'\\cos(\\omega_0 t)u(t) \\ \\text{的拉氏变换}', b:'\\dfrac{s}{s^2+\\omega_0^2}'},
+  {c:'lt', f:'e^{-at}\\sin(\\omega_0 t)u(t) \\ \\text{的拉氏变换}', b:'\\dfrac{\\omega_0}{(s+a)^2+\\omega_0^2}'},
+  {c:'lt', f:'e^{-at}\\cos(\\omega_0 t)u(t) \\ \\text{的拉氏变换}', b:'\\dfrac{s+a}{(s+a)^2+\\omega_0^2}'},
+  {c:'lt', f:'t\\sin(\\omega_0 t)u(t) \\ \\text{的拉氏变换}', b:'\\dfrac{2\\omega_0 s}{(s^2+\\omega_0^2)^2}'},
+  {c:'lt', f:'\\delta^{(n)}(t) \\ \\text{的拉氏变换}', b:'s^n'},
+  {c:'lt', f:'\\text{冲激串 } \\sum_{n=0}^{\\infty}\\delta(t-nT) \\ \\text{的拉氏变换}', b:'\\dfrac{1}{1-e^{-sT}}'},
+  // z 变换对
+  {c:'zt', f:'u[n] \\ \\text{的 } z \\text{ 变换}', b:'\\dfrac{z}{z-1}'},
+  {c:'zt', f:'a^n u[n] \\ \\text{的 } z \\text{ 变换}', b:'\\dfrac{z}{z-a}'},
+  {c:'zt', f:'n\\,u[n] \\ \\text{的 } z \\text{ 变换}', b:'\\dfrac{z}{(z-1)^2}'},
+  {c:'zt', f:'\\sin(\\omega_0 n)u[n] \\ \\text{的 } z \\text{ 变换}', b:'\\dfrac{z\\sin\\omega_0}{z^2-2z\\cos\\omega_0+1}'},
+  {c:'zt', f:'\\cos(\\omega_0 n)u[n] \\ \\text{的 } z \\text{ 变换}', b:'\\dfrac{z(z-\\cos\\omega_0)}{z^2-2z\\cos\\omega_0+1}'},
+  {c:'zt', f:'a^n\\sin(\\omega_0 n)u[n] \\ \\text{的 } z \\text{ 变换}', b:'\\dfrac{az\\sin\\omega_0}{z^2-2az\\cos\\omega_0+a^2}'},
+  {c:'zt', f:'a^n\\cos(\\omega_0 n)u[n] \\ \\text{的 } z \\text{ 变换}', b:'\\dfrac{z(z-a\\cos\\omega_0)}{z^2-2az\\cos\\omega_0+a^2}'},
+  {c:'zt', f:'\\delta[n] \\ \\text{的 } z \\text{ 变换}', b:'1'},
+  // 性质
+  {c:'prop', f:'FT \\text{ 时移性质}', b:'f(t-t_0) \\leftrightarrow F(\\omega)e^{-\\mathrm{j}\\omega t_0}'},
+  {c:'prop', f:'FT \\text{ 频移性质}', b:'f(t)e^{\\mathrm{j}\\omega_0 t} \\leftrightarrow F(\\omega-\\omega_0)'},
+  {c:'prop', f:'FT \\text{ 尺度变换}', b:'f(at) \\leftrightarrow \\dfrac{1}{|a|}F\\!\\left(\\dfrac{\\omega}{a}\\right)'},
+  {c:'prop', f:'FT \\text{ 时域微分}', b:'\\dfrac{\\mathrm{d}f}{\\mathrm{d}t} \\leftrightarrow \\mathrm{j}\\omega F(\\omega)'},
+  {c:'prop', f:'FT \\text{ 时域卷积定理}', b:'f_1(t)*f_2(t) \\leftrightarrow F_1(\\omega)F_2(\\omega)'},
+  {c:'prop', f:'FT \\text{ 对称性}', b:'F(t) \\leftrightarrow 2\\pi f(-\\omega)'},
+  {c:'prop', f:'LT \\text{ 时域微分}', b:'\\dfrac{\\mathrm{d}f}{\\mathrm{d}t} \\leftrightarrow sF(s)-f(0^-)'},
+  {c:'prop', f:'LT \\text{ 时域积分}', b:'\\int_{-\\infty}^{t}f(\\tau)\\mathrm{d}\\tau \\leftrightarrow \\dfrac{F(s)}{s}+\\dfrac{1}{s}\\int_{-\\infty}^{0^-}f(\\tau)\\mathrm{d}\\tau'},
+  {c:'prop', f:'LT \\text{ 时移}', b:'f(t-t_0)u(t-t_0) \\leftrightarrow e^{-st_0}F(s)'},
+  {c:'prop', f:'LT \\text{ s 域平移}', b:'e^{-s_0 t}f(t) \\leftrightarrow F(s+s_0)'},
+  {c:'prop', f:'LT \\text{ 初值定理}', b:'f(0^+)=\\lim_{s\\to\\infty}sF(s)'},
+  {c:'prop', f:'LT \\text{ 终值定理}', b:'f(\\infty)=\\lim_{s\\to 0}sF(s)'},
+  {c:'prop', f:'z \\text{ 变换 } z \\text{ 域微分}', b:'nf[n] \\leftrightarrow -z\\dfrac{\\mathrm{d}F(z)}{\\mathrm{d}z}'},
+  {c:'prop', f:'z \\text{ 变换时域卷积}', b:'f_1[n]*f_2[n] \\leftrightarrow F_1(z)F_2(z)'},
+  {c:'prop', f:'z \\text{ 变换部分和}', b:'\\sum_{m=-\\infty}^{n}f[m] \\leftrightarrow \\dfrac{z}{z-1}F(z)'},
+  {c:'prop', f:'\\text{奈奎斯特条件}', b:'f_s > 2f_m'},
+  {c:'prop', f:'\\text{冲激响应与阶跃响应}', b:'h(t)=\\dfrac{\\mathrm{d}g(t)}{\\mathrm{d}t},\\ g(t)=\\int_{-\\infty}^{t}h(\\tau)\\mathrm{d}\\tau'},
+];
+
+/* ===== 背诵逻辑 ===== */
+const CAT_NAME = {all:'全部', ft:'FT 变换对', lt:'LT 变换对', zt:'z 变换对', prop:'性质'};
+let queue = [];        // 待背索引
+let known = new Set(); // 已掌握索引
+let current = -1;      // 当前题目在 MEM 中的索引
+let flipped = false;
+const fc = document.getElementById('fc');
+const fcCat = document.getElementById('fcCat');
+const fcFront = document.getElementById('fcFront');
+const statEl = document.getElementById('stat');
+
+function buildQueue(){
+  queue = [];
+  const c = document.getElementById('catSel').value;
+  MEM.forEach((m,i)=>{
+    if(known.has(i)) return;
+    if(c==='all' || m.c===c) queue.push(i);
+  });
+  shuffle(queue);
+}
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+}
+function renderCard(){
+  fc.classList.remove('back');
+  flipped=false;
+  if(current<0){ showFront(); return; }
+  const m = MEM[current];
+  fcCat.textContent = CAT_NAME[m.c] || m.c;
+  showFront();
+  fc.innerHTML = `
+    <div class="front">
+      <div class="cat">${CAT_NAME[m.c]||m.c}</div>
+      <div class="formula center">${m.f}</div>
+    </div>
+    <div class="hint">点击卡片查看答案</div>`;
+  try{ katex.render(m.f, fc.querySelector('.front .formula')); }catch(e){}
+  updateStat();
+}
+function showFront(){
+  const m = MEM[current];
+  fc.innerHTML = `
+    <div class="front">
+      <div class="cat">${CAT_NAME[m.c]||m.c}</div>
+      <div class="formula center">${m.f}</div>
+    </div>
+    <div class="hint">点击卡片查看答案</div>`;
+  try{ katex.render(m.f, fc.querySelector('.front .formula')); }catch(e){}
+}
+function showBack(){
+  const m = MEM[current];
+  fc.innerHTML = `
+    <div class="back">
+      <div class="cat">${CAT_NAME[m.c]||m.c}</div>
+      <div class="formula center">${m.f}</div>
+      <div style="border-top:1px dashed var(--line);margin-top:12px;padding-top:12px">
+        <div class="formula center">${m.b}</div>
+      </div>
+    </div>
+    <div class="hint">点击返回题目</div>`;
+  try{ katex.render(m.f, fc.querySelector('.back .formula')); }catch(e){}
+  try{ katex.render(m.b, fc.querySelectorAll('.back .formula')[1]); }catch(e){}
+}
+function updateStat(){
+  const total = MEM.length;
+  statEl.textContent = `已掌握 ${known.size} / 共 ${total} 条`;
+}
+fc.onclick=()=>{
+  if(current<0) return;
+  flipped = !flipped;
+  if(flipped) showBack(); else showFront();
+};
+function nextCard(){
+  if(queue.length===0) buildQueue();
+  if(queue.length===0){ fc.innerHTML='<div class="front"><div class="formula center">本类目已全部掌握 🎉</div></div>'; return; }
+  current = queue.shift();
+  renderCard();
+}
+document.getElementById('nextBtn').onclick=nextCard;
+document.getElementById('catSel').onchange=()=>{ buildQueue(); current=-1; nextCard(); };
+document.getElementById('knowBtn').onclick=()=>{
+  if(current<0) return;
+  known.add(current);
+  nextCard();
+};
+document.getElementById('againBtn').onclick=()=>{
+  if(current<0) return;
+  if(queue.length===0) buildQueue();
+  queue.push(current);
+  nextCard();
+};
+document.getElementById('resetBtn').onclick=()=>{
+  known.clear(); buildQueue(); current=-1; nextCard();
+};
+buildQueue();
+nextCard();
+
+/* ===== KaTeX 自动渲染正文公式 ===== */document.addEventListener('DOMContentLoaded', ()=>{
+  renderMathInElement(document.body, {
+    delimiters:[
+      {left:'$$', right:'$$', display:true},
+      {left:'$', right:'$', display:false},
+      {left:'\\(', right:'\\)', display:false},
+      {left:'\\[', right:'\\]', display:true},
+    ],
+    throwOnError:false
+  });
+});
+</script>
+</body>
+</html>
