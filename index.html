@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>信号、数点</title>
+<title>信号、数电</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -67,7 +67,7 @@ td.l{text-align:left}
 .mark{background:var(--ok);color:#fff;border:none}
 .missed{color:var(--bad);font-size:13px;font-weight:600}
 #subnav{top:96px}
-/* 数点模块 */
+/* 数电模块 */
 .ttwrap{overflow-x:auto}
 .ttwrap table{min-width:220px}
 .dcell{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
@@ -82,7 +82,7 @@ td.l{text-align:left}
 </head>
 <body>
 <header>
-  <h1>信号、数点</h1>
+  <h1>信号、数电</h1>
   <span class="sp"></span>
   <button class="btn" id="themeBtn">🌙 深色</button>
 </header>
@@ -548,7 +548,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 </section>
 
 <section id="d1">
-<h2>数点 · 触发器</h2>
+<h2>数电 · 触发器</h2>
 <div class="card">
 <h4>JK 触发器</h4>
 <div class="dcell">
@@ -593,7 +593,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 </section>
 
 <section id="d2">
-<h2>数点 · 计数器</h2>
+<h2>数电 · 计数器</h2>
 <div class="card">
 <h4>74161 四位二进制同步计数器</h4>
 <div class="ttwrap"><table>
@@ -639,7 +639,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 </section>
 
 <section id="d3">
-<h2>数点 · 移位寄存器</h2>
+<h2>数电 · 移位寄存器</h2>
 <div class="card">
 <h4>74194 四位双向移位寄存器</h4>
 <div class="ttwrap"><table>
@@ -655,7 +655,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 </section>
 
 <section id="d4">
-<h2>数点 · 半加器 / 全加器</h2>
+<h2>数电 · 半加器 / 全加器</h2>
 <div class="card">
 <h4>半加器（HA）</h4>
 <div class="ttwrap"><table>
@@ -686,7 +686,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 
 
 <section id="d5">
-<h2>数点 · 数据选择器</h2>
+<h2>数电 · 数据选择器</h2>
 <div class="card">
 <h4>74151 八选一</h4>
 <div class="formula">$Y=\displaystyle\sum_{i=0}^{7} m_i\,D_i$（EN=0）</div>
@@ -697,7 +697,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 </section>
 
 <section id="d6">
-<h2>数点 · 运算器</h2>
+<h2>数电 · 运算器</h2>
 <div class="card">
 <h4>7483 四位二进制加法器</h4>
 <div class="formula">$S_3S_2S_1S_0 = A_3A_2A_1A_0 + B_3B_2B_1B_0 + CI$，$CO$ 为最高位进位</div>
@@ -708,7 +708,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 </section>
 
 <section id="d7">
-<h2>数点 · 译码器 / 编码器</h2>
+<h2>数电 · 译码器 / 编码器</h2>
 <div class="card">
 <h4>74138 三八译码器</h4>
 <div class="formula">$Y_i=\overline{m_i}$（输出低有效）；E3=1、E2=E1=0 时译码</div>
@@ -730,7 +730,7 @@ const MODULES = [
     ['ch7','七、z 变换'],['ch8','八、抽样定理'],['ch9','九、正弦稳态'],
     ['ch10','十、梅森公式'],['ch11','十一、稳定性'],['ch12','十二、背诵模式'],
   ]},
-  {id:'sd', label:'数点', subs:[
+  {id:'sd', label:'数电', subs:[
     ['d1','触发器'],['d2','计数器'],['d3','移位寄存器'],
     ['d4','半加器/全加器'],['d5','数据选择器'],['d6','运算器'],['d7','译码器/编码器'],
   ]},
