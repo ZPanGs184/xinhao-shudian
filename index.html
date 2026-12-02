@@ -696,7 +696,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <div class="formula">$Y=\displaystyle\sum_{i=0}^{7} m_i\,D_i$（$\overline{EN}=0$）</div>
 <h4>74153 双四选一</h4>
 <div class="formula">$Y=m_0D_0+m_1D_1+m_2D_2+m_3D_3$（$\overline{EN}=0$）</div>
-<div class="note">74153 内含两个独立 4 选 1，共享地址 A1A0，各自使能 EN。</div>
+<div class="note">74153 内含两个独立 4 选 1，共享地址 A1A0，各自使能 $\overline{EN}$。</div>
 </div>
 </section>
 
@@ -717,9 +717,10 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <h4>74138 三八译码器</h4>
 <div class="formula">$Y_i=\overline{m_i}$（输出低有效）；$E_3=1$、$\overline{E_2}=\overline{E_1}=0$ 时译码</div>
 <h4>74139 双二四译码器</h4>
-<div class="formula">$Y_i=\overline{m_i}$（输出低有效）；$\overline{E}=0$ 使能</div>
+<div class="formula">$Y_i=\overline{m_i}$（输出低有效）；$\overline{EN}=0$ 使能</div>
 <h4>74148 八三优先编码器</h4>
-<div class="formula">$\overline{EI}$、$\overline{I}$、$\overline{A}$、$\overline{GS}$ 均低有效，$\overline{I_7}$ 优先级最高</div>
+<div class="formula">$\overline{EI}$、$\overline{I}$、$\overline{A}$ 均低有效，$\overline{I_7}$ 优先级最高</div>
+<div class="note">$\overline{Y_S}$（选通输出/级联输出）：本片无有效输入时为 0，接下一片的 $\overline{EI}$ 用于级联；$\overline{Y_{EX}}$（扩展输出/优先标志）：本片有有效输入时为 0，用于区分「有输入 0」与「输入全 1」。$\overline{Y_S}=\overline{EI}\cdot I_0I_1\cdots I_7$，$\overline{Y_{EX}}=\overline{EI}+\overline{Y_S}$。</div>
 </div>
 </section>
 
