@@ -601,7 +601,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <section id="d2">
 <h2>数电 · 计数器</h2>
 <div class="card">
-<img class="circuit" src="images/ic74160.jpg" alt="74160/74161/74163 计数器（画一起）"><div class="circuit cap">74160/74161/74163 计数器（画一起）</div>
+<img class="circuit" src="images/ic74160.webp" alt="74160/74161/74163 计数器（画一起）"><div class="circuit cap">74160/74161/74163 计数器（画一起）</div>
 <h4>74161 四位二进制同步计数器</h4>
 <div class="ttwrap"><table>
 <tr><th>$\overline{CR}$</th><th>$\overline{LD}$</th><th>EP</th><th>ET</th><th>CP</th><th>功能</th></tr>
@@ -632,7 +632,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>↑</td><td>计数（0→15）</td></tr>
 </table></div>
 <div class="note">模 16；CR 同步清零、LD 低有效；与 74161 区别在 CR 需 CP 上升沿才清。</div>
-<img class="circuit" src="images/ic74192.jpg" alt="74192 可逆计数器"><div class="circuit cap">74192 可逆计数器</div>
+<img class="circuit" src="images/ic74192.webp" alt="74192 可逆计数器"><div class="circuit cap">74192 可逆计数器</div>
 <h4>74192 十进制同步可逆计数器</h4>
 <div class="ttwrap"><table>
 <tr><th>CR</th><th>$\overline{LD}$</th><th>CPU</th><th>CPD</th><th>功能</th></tr>
@@ -649,7 +649,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <section id="d3">
 <h2>数电 · 移位寄存器</h2>
 <div class="card">
-<img class="circuit" src="images/ic74194.jpg" alt="74194 移位寄存器"><div class="circuit cap">74194 移位寄存器</div>
+<img class="circuit" src="images/ic74194.webp" alt="74194 移位寄存器"><div class="circuit cap">74194 移位寄存器</div>
 <h4>74194 四位双向移位寄存器</h4>
 <div class="ttwrap"><table>
 <tr><th>$\overline{CR}$</th><th>S1</th><th>S0</th><th>CP</th><th>功能</th></tr>
@@ -697,10 +697,10 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <section id="d5">
 <h2>数电 · 数据选择器</h2>
 <div class="card">
-<img class="circuit" src="images/ic74151.jpg" alt="74151 八选一"><div class="circuit cap">74151 八选一</div>
+<img class="circuit" src="images/ic74151.webp" alt="74151 八选一"><div class="circuit cap">74151 八选一</div>
 <h4>74151 八选一</h4>
 <div class="formula">$Y=\displaystyle\sum_{i=0}^{7} m_i\,D_i$（EN=0）</div>
-<img class="circuit" src="images/ic74153.jpg" alt="74153 双四选一"><div class="circuit cap">74153 双四选一</div>
+<img class="circuit" src="images/ic74153.webp" alt="74153 双四选一"><div class="circuit cap">74153 双四选一</div>
 <h4>74153 双四选一</h4>
 <div class="formula">$Y=m_0D_0+m_1D_1+m_2D_2+m_3D_3$（EN=0）</div>
 <div class="note">74153 内含两个独立 4 选 1，共享地址 A1A0，各自使能 EN。</div>
@@ -710,10 +710,10 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <section id="d6">
 <h2>数电 · 运算器</h2>
 <div class="card">
-<img class="circuit" src="images/ic7483.jpg" alt="7483 加法器"><div class="circuit cap">7483 加法器</div>
+<img class="circuit" src="images/ic7483.webp" alt="7483 加法器"><div class="circuit cap">7483 加法器</div>
 <h4>7483 四位二进制加法器</h4>
 <div class="formula">$S_3S_2S_1S_0 = A_3A_2A_1A_0 + B_3B_2B_1B_0 + CI$，$CO$ 为最高位进位</div>
-<img class="circuit" src="images/ic7485.jpg" alt="7485 比较器"><div class="circuit cap">7485 比较器</div>
+<img class="circuit" src="images/ic7485.webp" alt="7485 比较器"><div class="circuit cap">7485 比较器</div>
 <h4>7485 四位数值比较器</h4>
 <div class="formula">比较 $A_3A_2A_1A_0$ 与 $B_3B_2B_1B_0$，输出 $A\gt B$、$A\lt B$、$A=B$</div>
 <div class="note">7485 级联输入 I(A&gt;B)、I(A&lt;B)、I(A=B) 仅当 A=B 时起作用。</div>
@@ -723,13 +723,13 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 <section id="d7">
 <h2>数电 · 译码器 / 编码器</h2>
 <div class="card">
-<img class="circuit" src="images/ic74138.jpg" alt="74138 译码器"><div class="circuit cap">74138 译码器</div>
+<img class="circuit" src="images/ic74138.webp" alt="74138 译码器"><div class="circuit cap">74138 译码器</div>
 <h4>74138 三八译码器</h4>
 <div class="formula">$Y_i=\overline{m_i}$（输出低有效）；$E_3=1$、$\overline{E_2}=\overline{E_1}=0$ 时译码</div>
-<img class="circuit" src="images/ic74139.jpg" alt="74139 译码器"><div class="circuit cap">74139 译码器</div>
+<img class="circuit" src="images/ic74139.webp" alt="74139 译码器"><div class="circuit cap">74139 译码器</div>
 <h4>74139 双二四译码器</h4>
 <div class="formula">$Y_i=\overline{m_i}$（输出低有效）；EN=0 使能</div>
-<img class="circuit" src="images/ic74148.jpg" alt="74148 编码器"><div class="circuit cap">74148 编码器</div>
+<img class="circuit" src="images/ic74148.webp" alt="74148 编码器"><div class="circuit cap">74148 编码器</div>
 <h4>74148 八三优先编码器</h4>
 <div class="formula">$\overline{EI}$、$\overline{I}$、$\overline{A}$ 均低有效，$\overline{I_7}$ 优先级最高</div>
 <div class="note">$\overline{Y_S}$（选通输出/级联输出）：本片无有效输入时为 0，接下一片的 $\overline{EI}$ 用于级联；$\overline{Y_{EX}}$（扩展输出/优先标志）：本片有有效输入时为 0，用于区分「有输入 0」与「输入全 1」。$\overline{Y_S}=\overline{EI}\cdot I_0I_1\cdots I_7$，$\overline{Y_{EX}}=\overline{EI}+\overline{Y_S}$。</div>
