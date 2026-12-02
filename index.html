@@ -92,6 +92,45 @@ td.l{text-align:left}
 <nav id="subnav" style="display:none"></nav>
 <main>
 
+<!-- ============ 0 基础公式 ============ -->
+<section id="ch0">
+<h2>〇、基础公式</h2>
+
+<h3>等比数列求和</h3>
+<div class="card">
+<div class="formula">有限项（首项 $a_1$，公比 $r$，共 $n$ 项）：$S_n=\dfrac{a_1(1-r^n)}{1-r}\quad(r\neq 1)$</div>
+<div class="formula">$r=1$ 时：$S_n=na_1$</div>
+<div class="formula">无限项（$|r|&lt;1$ 收敛）：$S=\dfrac{a_1}{1-r}$</div>
+<div class="formula">从 $k=0$ 起（首项 1）：$\displaystyle\sum_{k=0}^{n}r^k=\dfrac{1-r^{n+1}}{1-r}\quad(r\neq 1)$</div>
+<div class="formula">$\displaystyle\sum_{k=0}^{\infty}r^k=\dfrac{1}{1-r}\quad(|r|&lt;1)$</div>
+<div class="note">注意：从 $0$ 到 $n$ 求和共 $n+1$ 项，不是 $n$ 项。</div>
+</div>
+
+<h3>常用三角公式</h3>
+<div class="card">
+<div class="formula">$\sin^2\alpha=\dfrac{1-\cos 2\alpha}{2}$，$\cos^2\alpha=\dfrac{1+\cos 2\alpha}{2}$</div>
+<div class="formula">$\sin 2\alpha=2\sin\alpha\cos\alpha$，$\cos 2\alpha=\cos^2\alpha-\sin^2\alpha=1-2\sin^2\alpha=2\cos^2\alpha-1$</div>
+<div class="formula">$\sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta$</div>
+<div class="formula">$\cos(\alpha\pm\beta)=\cos\alpha\cos\beta\mp\sin\alpha\sin\beta$</div>
+<div class="formula">$A\cos\omega t+B\sin\omega t=\sqrt{A^2+B^2}\,\cos\left(\omega t-\arctan\dfrac{B}{A}\right)$（$A&gt;0$）</div>
+</div>
+
+<h3>常用复数公式</h3>
+<div class="card">
+<div class="formula">$z=a+\mathrm{j}b=re^{\,\mathrm{j}\theta}$，其中 $r=|z|=\sqrt{a^2+b^2}$，$\theta=\arg z=\arctan\dfrac{b}{a}$</div>
+<div class="formula">$e^{\,\mathrm{j}\theta}=\cos\theta+\mathrm{j}\sin\theta$，$\cos\theta=\dfrac{e^{\,\mathrm{j}\theta}+e^{-\mathrm{j}\theta}}{2}$，$\sin\theta=\dfrac{e^{\,\mathrm{j}\theta}-e^{-\mathrm{j}\theta}}{2\mathrm{j}}$</div>
+<div class="formula">$z_1 z_2=r_1 r_2\,e^{\,\mathrm{j}(\theta_1+\theta_2)}$，$\dfrac{z_1}{z_2}=\dfrac{r_1}{r_2}\,e^{\,\mathrm{j}(\theta_1-\theta_2)}$</div>
+<div class="formula">$\mathrm{Re}[z]=\dfrac{z+z^*}{2}$，$\mathrm{Im}[z]=\dfrac{z-z^*}{2\mathrm{j}}$</div>
+</div>
+
+<h3>能量与功率</h3>
+<div class="card">
+<div class="formula">连续信号能量：$E=\displaystyle\int_{-\infty}^{\infty}|f(t)|^2\,\mathrm{d}t$；功率：$P=\displaystyle\lim_{T\to\infty}\frac{1}{T}\int_{-\frac{T}{2}}^{\frac{T}{2}}|f(t)|^2\,\mathrm{d}t$</div>
+<div class="formula">离散信号能量：$E=\displaystyle\sum_{n=-\infty}^{\infty}|f[n]|^2$；功率：$P=\displaystyle\lim_{N\to\infty}\frac{1}{2N+1}\sum_{n=-N}^{N}|f[n]|^2$</div>
+</div>
+
+</section>
+
 <!-- ============ 1 冲激信号 ============ -->
 <section id="ch1">
 <h2>一、冲激信号</h2>
@@ -742,7 +781,7 @@ $f(t)\delta'(t-t_0)=f(t_0)\delta'(t-t_0)-f'(t_0)\delta(t-t_0)$</div>
 /* ===== 标签导航 ===== */
 const MODULES = [
   {id:'sig', label:'信号与系统', subs:[
-    ['ch1','一、冲激信号'],['ch2','二、卷积'],['ch3','三、响应关系'],
+    ['ch0','〇、基础公式'],['ch1','一、冲激信号'],['ch2','二、卷积'],['ch3','三、响应关系'],
     ['ch4','四、傅里叶级数'],['ch5','五、傅里叶变换'],['ch6','六、拉氏变换'],
     ['ch7','七、z 变换'],['ch8','八、抽样定理'],['ch9','九、正弦稳态'],
     ['ch10','十、梅森公式'],['ch11','十一、稳定性'],['ch12','十二、背诵模式'],
