@@ -81,10 +81,11 @@ td.l{text-align:left}
   .katex{font-size:1.0em}
 }
 /* 红笔涂画 */
-#markCanvas{position:absolute;top:0;left:0;z-index:50;pointer-events:none;touch-action:none;background:transparent}
+#markCanvas{position:absolute;top:0;left:0;z-index:20;pointer-events:none;touch-action:none;background:transparent}
 body.penning #markCanvas{pointer-events:auto;cursor:crosshair}
 body.penning{user-select:none;-webkit-user-select:none}
 #penBtn.on{background:var(--bad);color:#fff;border-color:var(--bad);font-weight:600}
+#eraserBtn.on{background:var(--warn);color:#fff;border-color:var(--warn);font-weight:600}
 </style>
 </head>
 <body>
@@ -93,6 +94,8 @@ body.penning{user-select:none;-webkit-user-select:none}
   <h1>信号、数电</h1>
   <span class="sp"></span>
   <button class="btn" id="penBtn">✏️ 红笔</button>
+  <button class="btn" id="eraserBtn">🧽 橡皮</button>
+  <button class="btn" id="undoBtn">↩️ 撤销</button>
   <button class="btn" id="penClear">🧹 清除</button>
   <button class="btn" id="themeBtn">🌙 深色</button>
 </header>
@@ -1024,19 +1027,30 @@ nextCard();
   const markCanvas = document.getElementById('markCanvas');
   const mctx = markCanvas.getContext('2d');
   const penBtn = document.getElementById('penBtn');
+  const eraserBtn = document.getElementById('eraserBtn');
+  const undoBtn = document.getElementById('undoBtn');
   const penClear = document.getElementById('penClear');
   const LS_KEY = 'mark_v1';
   const PEN_COLOR = '#e03131';
   const PEN_WIDTH = 3;
+  const ERASER_WIDTH = 24;
   let DPR = 1;
   let penning = false, drawing = false, last = null;
+  let tool = 'pen';           // 'pen' | 'eraser'
   let curW = 0, curH = 0;
+  let history = [];           // 撤销栈（存快照 dataURL）
 
-  function setStroke(){
-    mctx.lineWidth = PEN_WIDTH;
+  function applyStroke(){
     mctx.lineCap = 'round';
     mctx.lineJoin = 'round';
-    mctx.strokeStyle = PEN_COLOR;
+    if(tool === 'eraser'){
+      mctx.globalCompositeOperation = 'destination-out';
+      mctx.lineWidth = ERASER_WIDTH;
+    } else {
+      mctx.globalCompositeOperation = 'source-over';
+      mctx.lineWidth = PEN_WIDTH;
+      mctx.strokeStyle = PEN_COLOR;
+    }
   }
   function resizeCanvas(){
     const w = document.documentElement.scrollWidth;
@@ -1051,7 +1065,7 @@ nextCard();
     markCanvas.width = Math.round(w * DPR);
     markCanvas.height = Math.round(h * DPR);
     mctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    setStroke();
+    applyStroke();
     if(old){
       const img = new Image();
       img.onload = ()=>{ mctx.setTransform(1,0,0,1,0,0); mctx.drawImage(img, 0, 0); mctx.setTransform(DPR,0,0,DPR,0,0); };
@@ -1062,6 +1076,7 @@ nextCard();
     mctx.setTransform(1,0,0,1,0,0);
     mctx.clearRect(0, 0, markCanvas.width, markCanvas.height);
     mctx.setTransform(DPR,0,0,DPR,0,0);
+    history = [];
   }
   function saveMarks(){
     try{ localStorage.setItem(LS_KEY, markCanvas.toDataURL('image/png')); }catch(e){}
@@ -1075,6 +1090,26 @@ nextCard();
       img.src = d;
     }catch(e){}
   }
+  function pushHistory(){
+    try{ history.push(markCanvas.toDataURL('image/png')); }catch(e){}
+    if(history.length > 50) history.shift();
+  }
+  function restore(imgData){
+    const img = new Image();
+    img.onload = ()=>{
+      mctx.setTransform(1,0,0,1,0,0);
+      mctx.clearRect(0, 0, markCanvas.width, markCanvas.height);
+      mctx.drawImage(img, 0, 0);
+      mctx.setTransform(DPR,0,0,DPR,0,0);
+      saveMarks();
+    };
+    img.src = imgData;
+  }
+  function undo(){
+    if(history.length === 0) return;
+    const prev = history.pop();
+    restore(prev);
+  }
   function getPos(e){
     const r = markCanvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -1082,11 +1117,13 @@ nextCard();
   markCanvas.addEventListener('pointerdown', (e)=>{
     if(!penning) return;
     drawing = true; last = getPos(e);
+    pushHistory();          // 保存笔画前快照，供撤销
     e.preventDefault();
   });
   markCanvas.addEventListener('pointermove', (e)=>{
     if(!penning || !drawing) return;
     const p = getPos(e);
+    applyStroke();
     mctx.beginPath();
     mctx.moveTo(last.x, last.y);
     mctx.lineTo(p.x, p.y);
@@ -1094,22 +1131,40 @@ nextCard();
     last = p;
   });
   function endDraw(){
-    if(drawing){ drawing = false; last = null; saveMarks(); }
+    if(drawing){
+      drawing = false; last = null;
+      applyStroke();
+      saveMarks();
+    }
   }
   markCanvas.addEventListener('pointerup', endDraw);
   markCanvas.addEventListener('pointercancel', endDraw);
   markCanvas.addEventListener('pointerleave', endDraw);
 
+  function updateBtn(){
+    penBtn.classList.toggle('on', penning);
+    penBtn.textContent = penning ? '✏️ 涂画中' : '✏️ 红笔';
+    eraserBtn.classList.toggle('on', tool === 'eraser');
+    eraserBtn.textContent = tool === 'eraser' ? '🧽 橡皮中' : '🧽 橡皮';
+  }
+
   penBtn.onclick = ()=>{
     penning = !penning;
     document.body.classList.toggle('penning', penning);
-    penBtn.classList.toggle('on', penning);
-    penBtn.textContent = penning ? '✏️ 涂画中' : '✏️ 红笔';
+    updateBtn();
   };
+  eraserBtn.onclick = ()=>{
+    tool = (tool === 'eraser') ? 'pen' : 'eraser';
+    if(!penning){ penning = true; document.body.classList.add('penning'); }
+    applyStroke();
+    updateBtn();
+  };
+  undoBtn.onclick = undo;
   penClear.onclick = ()=>{ clearAll(); try{ localStorage.removeItem(LS_KEY); }catch(e){} };
 
   resizeCanvas();
   loadMarks();
+  applyStroke();
   window.addEventListener('resize', resizeCanvas);
   window.addEventListener('load', resizeCanvas);
   setInterval(resizeCanvas, 800);
