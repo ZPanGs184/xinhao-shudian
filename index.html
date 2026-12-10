@@ -19,7 +19,7 @@ body.dark{
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
-  background:var(--bg);color:var(--fg);font-size:15px;line-height:1.65;transition:background .2s,color .2s}
+  background:var(--bg);color:var(--fg);font-size:15px;line-height:1.65;transition:background .2s,color .2s;position:relative}
 header{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);
   padding:10px 14px;display:flex;align-items:center;gap:10px}
 header h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
@@ -80,12 +80,20 @@ td.l{text-align:left}
   th,td{padding:6px 6px}
   .katex{font-size:1.0em}
 }
+/* 红笔涂画 */
+#markCanvas{position:absolute;top:0;left:0;z-index:50;pointer-events:none;touch-action:none;background:transparent}
+body.penning #markCanvas{pointer-events:auto;cursor:crosshair}
+body.penning{user-select:none;-webkit-user-select:none}
+#penBtn.on{background:var(--bad);color:#fff;border-color:var(--bad);font-weight:600}
 </style>
 </head>
 <body>
+<canvas id="markCanvas"></canvas>
 <header>
   <h1>信号、数电</h1>
   <span class="sp"></span>
+  <button class="btn" id="penBtn">✏️ 红笔</button>
+  <button class="btn" id="penClear">🧹 清除</button>
   <button class="btn" id="themeBtn">🌙 深色</button>
 </header>
 <nav id="nav"></nav>
@@ -1010,6 +1018,102 @@ nextCard();
     throwOnError:false
   });
 });
+
+/* ===== 红笔涂画 ===== */
+(function(){
+  const markCanvas = document.getElementById('markCanvas');
+  const mctx = markCanvas.getContext('2d');
+  const penBtn = document.getElementById('penBtn');
+  const penClear = document.getElementById('penClear');
+  const LS_KEY = 'mark_v1';
+  const PEN_COLOR = '#e03131';
+  const PEN_WIDTH = 3;
+  let DPR = 1;
+  let penning = false, drawing = false, last = null;
+  let curW = 0, curH = 0;
+
+  function setStroke(){
+    mctx.lineWidth = PEN_WIDTH;
+    mctx.lineCap = 'round';
+    mctx.lineJoin = 'round';
+    mctx.strokeStyle = PEN_COLOR;
+  }
+  function resizeCanvas(){
+    const w = document.documentElement.scrollWidth;
+    const h = document.documentElement.scrollHeight;
+    if(w === curW && h === curH && markCanvas.width > 0) return;
+    curW = w; curH = h;
+    DPR = window.devicePixelRatio || 1;
+    let old = null;
+    if(markCanvas.width > 0){ try{ old = markCanvas.toDataURL('image/png'); }catch(e){} }
+    markCanvas.style.width = w + 'px';
+    markCanvas.style.height = h + 'px';
+    markCanvas.width = Math.round(w * DPR);
+    markCanvas.height = Math.round(h * DPR);
+    mctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    setStroke();
+    if(old){
+      const img = new Image();
+      img.onload = ()=>{ mctx.setTransform(1,0,0,1,0,0); mctx.drawImage(img, 0, 0); mctx.setTransform(DPR,0,0,DPR,0,0); };
+      img.src = old;
+    }
+  }
+  function clearAll(){
+    mctx.setTransform(1,0,0,1,0,0);
+    mctx.clearRect(0, 0, markCanvas.width, markCanvas.height);
+    mctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  function saveMarks(){
+    try{ localStorage.setItem(LS_KEY, markCanvas.toDataURL('image/png')); }catch(e){}
+  }
+  function loadMarks(){
+    try{
+      const d = localStorage.getItem(LS_KEY);
+      if(!d) return;
+      const img = new Image();
+      img.onload = ()=>{ mctx.setTransform(1,0,0,1,0,0); mctx.drawImage(img, 0, 0); mctx.setTransform(DPR,0,0,DPR,0,0); };
+      img.src = d;
+    }catch(e){}
+  }
+  function getPos(e){
+    const r = markCanvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  markCanvas.addEventListener('pointerdown', (e)=>{
+    if(!penning) return;
+    drawing = true; last = getPos(e);
+    e.preventDefault();
+  });
+  markCanvas.addEventListener('pointermove', (e)=>{
+    if(!penning || !drawing) return;
+    const p = getPos(e);
+    mctx.beginPath();
+    mctx.moveTo(last.x, last.y);
+    mctx.lineTo(p.x, p.y);
+    mctx.stroke();
+    last = p;
+  });
+  function endDraw(){
+    if(drawing){ drawing = false; last = null; saveMarks(); }
+  }
+  markCanvas.addEventListener('pointerup', endDraw);
+  markCanvas.addEventListener('pointercancel', endDraw);
+  markCanvas.addEventListener('pointerleave', endDraw);
+
+  penBtn.onclick = ()=>{
+    penning = !penning;
+    document.body.classList.toggle('penning', penning);
+    penBtn.classList.toggle('on', penning);
+    penBtn.textContent = penning ? '✏️ 涂画中' : '✏️ 红笔';
+  };
+  penClear.onclick = ()=>{ clearAll(); try{ localStorage.removeItem(LS_KEY); }catch(e){} };
+
+  resizeCanvas();
+  loadMarks();
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('load', resizeCanvas);
+  setInterval(resizeCanvas, 800);
+})();
 </script>
 </body>
 </html>
